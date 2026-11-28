@@ -1,17 +1,39 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-const mock = vi.hoisted(() => ({ initApp: vi.fn(), initCheck: vi.fn(), ai: vi.fn(), token: vi.fn(), status: { firebase: true, appCheck: true, model: "test-model" as string | null } }));
-vi.mock("firebase/app", () => ({ getApps: () => [], initializeApp: mock.initApp }));
-vi.mock("firebase/app-check", () => ({ initializeAppCheck: mock.initCheck, getToken: mock.token, ReCaptchaEnterpriseProvider: class {} }));
+const mock = vi.hoisted(() => ({
+  initApp: vi.fn(),
+  initCheck: vi.fn(),
+  ai: vi.fn(),
+  token: vi.fn(),
+  status: {
+    firebase: true,
+    appCheck: true,
+    model: "test-model" as string | null,
+  },
+}));
+vi.mock("firebase/app", () => ({
+  getApps: () => [],
+  initializeApp: mock.initApp,
+}));
+vi.mock("firebase/app-check", () => ({
+  initializeAppCheck: mock.initCheck,
+  getToken: mock.token,
+  ReCaptchaEnterpriseProvider: class {},
+}));
 vi.mock("firebase/ai", () => ({ getAI: mock.ai, GoogleAIBackend: class {} }));
-vi.mock("@/lib/firebase/config", () => ({ setupStatus: () => mock.status, clientConfig: () => ({ projectId: "test" }) }));
+vi.mock("@/lib/firebase/config", () => ({
+  setupStatus: () => mock.status,
+  clientConfig: () => ({ projectId: "test" }),
+}));
 beforeEach(() => {
-  vi.resetModules(); vi.resetAllMocks();
+  vi.resetModules();
+  vi.resetAllMocks();
   vi.stubGlobal("window", { location: { hostname: "localhost" } });
   vi.stubGlobal("__fieldfoldFirebase", undefined);
   mock.status = { firebase: true, appCheck: true, model: "test-model" };
   mock.initApp.mockImplementation((_config, name) => ({ name }));
   mock.ai.mockImplementation((app) => ({ app }));
-  mock.initCheck.mockReturnValue({}); mock.token.mockResolvedValue({ token: "synthetic-test-token" });
+  mock.initCheck.mockReturnValue({});
+  mock.token.mockResolvedValue({ token: "synthetic-test-token" });
 });
 afterEach(() => vi.unstubAllGlobals());
 describe("Firebase initialization with test doubles", () => {
@@ -22,13 +44,18 @@ describe("Firebase initialization with test doubles", () => {
     expect(mock.ai).toHaveBeenCalledOnce();
   });
   it("initializes cloud App Check before cloud AI even after local use", async () => {
-    const { firebaseAI, verifyAppCheck } = await import("@/lib/firebase/client");
-    firebaseAI(false); const cloud = firebaseAI(true);
+    const { firebaseAI, verifyAppCheck } =
+      await import("@/lib/firebase/client");
+    firebaseAI(false);
+    const cloud = firebaseAI(true);
     expect(firebaseAI(true)).toBe(cloud);
     expect(mock.initCheck).toHaveBeenCalledOnce();
-    expect(mock.initCheck.mock.invocationCallOrder[0]).toBeLessThan(mock.ai.mock.invocationCallOrder[1]!);
+    expect(mock.initCheck.mock.invocationCallOrder[0]).toBeLessThan(
+      mock.ai.mock.invocationCallOrder[1]!,
+    );
     expect(mock.ai.mock.calls[1]![0].name).toBe("fieldfold-cloud");
-    await verifyAppCheck(); expect(mock.token).toHaveBeenCalledOnce();
+    await verifyAppCheck();
+    expect(mock.token).toHaveBeenCalledOnce();
   });
   it("returns a recoverable setup error when config is missing", async () => {
     mock.status.firebase = false;
@@ -44,9 +71,12 @@ describe("Firebase initialization with test doubles", () => {
   });
   it("handles attestation rejection without surfacing provider text", async () => {
     mock.token.mockRejectedValue(new Error("private debug token"));
-    const { firebaseAI, verifyAppCheck } = await import("@/lib/firebase/client");
+    const { firebaseAI, verifyAppCheck } =
+      await import("@/lib/firebase/client");
     firebaseAI(true);
-    await expect(verifyAppCheck()).rejects.toThrow("App Check attestation was rejected");
+    await expect(verifyAppCheck()).rejects.toThrow(
+      "App Check attestation was rejected",
+    );
   });
   it("guards server-side initialization", async () => {
     vi.stubGlobal("window", undefined);

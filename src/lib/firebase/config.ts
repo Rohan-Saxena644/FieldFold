@@ -10,8 +10,12 @@ export function clientConfig() {
 export function setupStatus() {
   const config = clientConfig();
   return {
-    firebase: Boolean(config.apiKey && config.authDomain && config.projectId && config.appId),
-    appCheck: Boolean(process.env.NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY?.trim()),
+    firebase: Boolean(
+      config.apiKey && config.authDomain && config.projectId && config.appId,
+    ),
+    appCheck: Boolean(
+      process.env.NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY?.trim(),
+    ),
     model: process.env.NEXT_PUBLIC_GEMINI_MODEL?.trim() || null,
   };
 }

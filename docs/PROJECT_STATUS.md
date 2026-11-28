@@ -1,12 +1,12 @@
 # FieldFold project status
 
-Updated: 2026-11-28. **Phase 1 partially completed: source implementation written; dependency installation and verification blocked by this session’s environment.** No later phase is authorized. Do not start Phase 2 automatically.
+Updated: 2026-11-28. **Phase 1 implemented; automated checks and Webpack production build pass. Browser startup, browser interaction and genuine provider runtime verification remain pending outside the restricted session.** No later phase is authorized. Do not start Phase 2 automatically.
 
 ## Product and roadmap
 
 FieldFold — “Give broken things a second life.” Private repair intelligence for small consumer electronics, community repair cafés and volunteers. Private by default; intelligent offline; more knowledgeable when connected. Target: a polished Web/Chrome entry for Google's #BuildHybridAI 2026.
 
-1. **Phase 1, current:** foundation, genuine Firebase hybrid integration, Inference Lab, privacy boundary, minimal local persistence, setup and validation. Finish the blocked checks and commits before calling implementation complete.
+1. **Phase 1, current:** foundation, genuine Firebase hybrid integration, Inference Lab, privacy boundary, minimal local persistence, setup and validation. Implementation and automated verification are complete; remaining manual runtime checks are listed below.
 2. **Phase 2, requires explicit authorization:** New Repair, local multimodal capture, editable repair passports, observations, attempt timeline, archive, durable local photographs/notes, JSON/human-readable export, PWA/offline shell and recovery. Useful without AI.
 3. **Phase 3:** inspect real Open Repair Alliance schema/license; curate a small attributed subset with genuine identifiers/provenance; deterministic retrieval; evidence-backed cloud suggestions; full Privacy Inspector/Observatory; optional anonymized publication to Firestore with restrictive rules; ORDS-aligned export. Never fabricate citations or claim unvalidated standard compliance.
 4. **Phase 4:** responsive/accessibility polish, timeline/inference presentation, recovery/offline testing, security and measured hybrid evaluations; focused browser workflows.
@@ -27,18 +27,18 @@ FieldFold — “Give broken things a second life.” Private repair intelligenc
 
 ## File map
 
-| Files | Responsibility |
-| --- | --- |
-| `src/app/{page,layout}.tsx`, `globals.css`, `icon.svg` | Overview, document shell, responsive visual system and original mark |
-| `src/app/lab/page.tsx`, `src/components/inference/lab.tsx` | Live lab controls, local/manual draft, payload review, results and traces |
-| `src/app/privacy/page.tsx`, `src/components/layout/shell.tsx` | Setup/privacy information, navigation and network indicator |
-| `src/lib/firebase/{config,client}.ts` | Environment, browser guard, named singletons, App Check |
-| `src/lib/ai/{service,device,image,errors}.ts` | Three policies, readiness, image handling, safe error taxonomy |
-| `src/lib/privacy/payload.ts` | Strict public allowlist, request construction and approval validation |
-| `src/schemas/repair.ts`, `src/types/inference.ts` | Runtime schemas and typed result/trace contracts |
-| `src/lib/storage/db.ts` | Minimal IndexedDB preferences and metadata |
-| `tests/*.test.ts`, `vitest.config.ts` | Targeted automated validation with test doubles |
-| `README.md`, `docs/SETUP.md`, `AGENTS.md` | Start commands, precise Firebase/Chrome setup, manual verification and enduring constraints |
+| Files                                                         | Responsibility                                                                              |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `src/app/{page,layout}.tsx`, `globals.css`, `icon.svg`        | Overview, document shell, responsive visual system and original mark                        |
+| `src/app/lab/page.tsx`, `src/components/inference/lab.tsx`    | Live lab controls, local/manual draft, payload review, results and traces                   |
+| `src/app/privacy/page.tsx`, `src/components/layout/shell.tsx` | Setup/privacy information, navigation and network indicator                                 |
+| `src/lib/firebase/{config,client}.ts`                         | Environment, browser guard, named singletons, App Check                                     |
+| `src/lib/ai/{service,device,image,errors}.ts`                 | Three policies, readiness, image handling, safe error taxonomy                              |
+| `src/lib/privacy/payload.ts`                                  | Strict public allowlist, request construction and approval validation                       |
+| `src/schemas/repair.ts`, `src/types/inference.ts`             | Runtime schemas and typed result/trace contracts                                            |
+| `src/lib/storage/db.ts`                                       | Minimal IndexedDB preferences and metadata                                                  |
+| `tests/*.test.ts`, `vitest.config.mts`                        | Targeted automated validation with test doubles                                             |
+| `README.md`, `docs/SETUP.md`, `AGENTS.md`                     | Start commands, precise Firebase/Chrome setup, manual verification and enduring constraints |
 
 ## Decisions and practical limits
 
@@ -50,39 +50,39 @@ FieldFold — “Give broken things a second life.” Private repair intelligenc
 - Source is mapped from `response.inferenceSource`, never from requested mode. Unknown remains unknown. Failure traces retain the reported source when parsing fails after a response.
 - Offline inference is intended for an already loaded tab with a prepared model. Offline reload/installability and durable repair drafts belong to Phase 2. Browser storage is not claimed to be encrypted or protected against same-origin script access.
 - Cloud model is configurable (`NEXT_PUBLIC_GEMINI_MODEL`); example is `gemini-3.5-flash-lite`, listed by the official supported-model page when reviewed. Do not use deprecated Gemini 2.5 defaults.
-- Selected primary package versions were verified through npm registry metadata via the web tool: Next 16.4.6, React 19.3.1, Firebase 13.4.0. The shell cannot install them yet. Exact **installed** SDK types/exports and compatible resolved dependency versions remain unverified. No lockfile has been fabricated.
-- Official Firebase guides and upstream SDK source were inspected for `getAI`, `getGenerativeModel`, `GoogleAIBackend`, inference modes, `initializeDeviceModel(callback)`, `generateContent`, schemas and source reporting. Replace assumptions with installed type/source inspection as soon as dependencies are available.
+- Installed and verified: Next 16.4.6, React/React DOM 19.3.1, Firebase 13.4.0, TypeScript 5.9.3, Tailwind 4.3.5, Vitest 4.1.12. The user generated package-lock.json with npm; dependency specifications match the manifest. Lucide is pinned to the installed 1.83.0 instead of floating latest.
+- Official Firebase guides and upstream SDK source were inspected for `getAI`, `getGenerativeModel`, `GoogleAIBackend`, inference modes, `initializeDeviceModel(callback)`, `generateContent`, schemas and source reporting. Installed `@firebase/ai/dist/ai-public.d.ts` and `dist/esm/index.esm.js` now confirm these APIs, source enum values, App Check capture order and the default cloud model. Firebase 13.4 requires explicit `type: "text"` / `type: "inlineData"` request-part discriminators; local and public construction were corrected. Firebase strips these SDK discriminators for wire transmission.
 
 ## Actual environment and verification
 
-Initial repository: empty, main branch with no commits. Linux Mint context; Node **26.13.1**, npm **11.20.0**. Approximately **78 GB free** on the project/profile filesystem. Firefox exists. Chrome/Chromium executable and `/opt/google/chrome` were not found. No system/browser changes or model downloads were performed. No Firebase credentials supplied.
+Initial repository: empty, main branch with no commits. Linux Mint context; Node **26.13.1**, npm **11.20.0**. Approximately **78 GB free** on the project/profile filesystem. Firefox exists. Chrome/Chromium executable and `/opt/google/chrome` were not found. No system/browser changes or model downloads were performed. No `.env.local` exists; no Firebase credentials supplied. The user installed dependencies and created commit `91b1826` (`feat: establish FieldFold Phase 1 foundation and inference lab`).
 
-| Check | Actual result |
-| --- | --- |
-| Dependency installation | **Blocked**: repeated `npm install --cache .npm-cache --fetch-retries=0 --fetch-timeout=10000` fails `ENOTFOUND registry.npmjs.org`; shell reports sandbox networking disabled |
-| Installed SDK inspection | **Pending**: no node_modules available; official docs and upstream source inspected instead |
-| `npm run lint` | **Could not execute**: `eslint: not found`, exit 127 |
-| `npm run typecheck` | **Could not execute**: `tsc: not found`, exit 127 |
-| `npm test` | **Could not execute**: `vitest: not found`, exit 127 |
-| `npm run build` | **Could not execute**: `next: not found`, exit 127 |
-| Formatting | Configured; formatter unavailable until install |
-| JSON syntax | package.json, tsconfig.json, .prettierrc.json parsed successfully with Node |
-| Ignore paths | `git check-ignore` confirms .env.local, npm cache and node_modules are ignored |
-| App start / HTTP / browser smoke | **Not run**: Next unavailable; no supported Chrome |
-| Actual Nano text/image | **Not verified** |
-| Actual Gemini cloud / hybrid fallback | **Not verified** |
-| Commits | **Blocked**: `git add` fails creating `.git/index.lock` because `.git` is mounted read-only. No commits created, no push attempted |
+| Check                                 | Actual result                                                                                                                                                            |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Dependency installation               | Completed by user in normal terminal; genuine npm lockfile retained                                                                                                      |
+| Installed SDK inspection              | Passed: required runtime exports, hybrid options, schema, initialization callback, response source, App Check order inspected                                            |
+| `npm run lint`                        | Passed, no warnings after fixing PostCSS default export                                                                                                                  |
+| `npm run typecheck`                   | Passed after adding required Firebase request-part discriminators                                                                                                        |
+| `npm test`                            | Passed: **43 tests across 6 files**; Firebase doubles and fake IndexedDB, not provider inference                                                                         |
+| `npm run build`                       | Default Turbopack blocked by sandbox: CSS worker cannot bind a port (`EPERM`)                                                                                            |
+| `npm run build -- --webpack`          | Passed: production compilation, TypeScript validation and static generation for `/`, `/lab`, `/privacy`, not-found and icon                                              |
+| `npm run format:check`                | Passed after formatting the source and documentation                                                                                                                     |
+| Prerendered page smoke                | Passed: overview/lab/privacy HTML contains expected content; unconfigured lab shows setup-required, local-only default and empty trace                                   |
+| HTTP / browser smoke                  | Startup attempted with `npm run start -- --hostname 127.0.0.1`; sandbox rejects listening on port 3000 (`EPERM`). User must start it outside the session                 |
+| Actual Nano text/image                | **Not verified**: supported Chrome and user-triggered model setup required                                                                                               |
+| Actual Gemini cloud / hybrid fallback | **Not verified**: Firebase/App Check configuration required                                                                                                              |
+| Git                                   | User-created commit `91b1826` verified. Current verification fixes, formatting and lockfile remain uncommitted; user requested copy/paste commit commands, now in README |
 
-Do not describe the app as passing checks or Phase 1 as fully implemented until installation, installed-API review, checks and start smoke succeed. Even then, report provider runtime verification separately.
+Build-time type checking is **not disabled**. `experimental.useTypeScriptCli: false` uses the installed TypeScript 5 compiler API because Next's detached `--showConfig` CLI returned empty stdout in this session. Webpack avoids Turbopack's port-requiring CSS worker. No environment permissions were bypassed or system/browser packages changed.
 
-## Required next actions within Phase 1
+The test config is now `vitest.config.mts` (included in strict checking) to remove Vite's CommonJS/ESM configuration warning. Formatting is intentionally a larger textual diff: most original source was written before dependencies and Prettier were available. No Phase 2 functionality was added.
 
-1. User will use their normal side terminal; exact commands are in README.md. Install locally with `npm install --cache .npm-cache`. Do not attempt to bypass the sandbox. Retain the genuine generated lockfile.
-2. Inspect installed Firebase declarations/exports and hybrid implementation; verify exact signatures and default model behavior. Check dependency compatibility and pin resolved direct versions where appropriate.
-3. Run `npm run format`, lint, typecheck, tests and production build; fix real failures. Start the app and smoke-test all three routes. Perform browser UI QA if available without installing a browser automatically.
-4. The user elected to create commits in a separate terminal; two exact commit commands are included in README.md. Finalize verification before they run those commands. The explicit user request was “make commits as well.” Do not claim commits exist before `git log` confirms them. If permissions cannot change, the user must commit locally.
-5. User completes the exact Console and Chrome instructions in [SETUP.md](SETUP.md). No secrets in chat. Configure `.env.local`, keep App Check enforced, and explicitly initiate any model download themselves.
-6. Run the [manual provider verification checklist](SETUP.md#manual-verification). Record actual local/cloud/hybrid/image results and blockers. Check Chrome hardware eligibility; disk space alone is insufficient.
-7. Update this status with real command results/commit IDs; **stop after Phase 1**. Phase 2 requires a new explicit authorization.
+## Remaining manual actions within Phase 1
+
+1. In a normal terminal, run `npm run start` (uses the verified production build) or `npm run dev`; open http://localhost:3000. Check all three pages, keyboard/mobile layout, notes export, cloud approval controls, and real browser storage/clear behavior. The coding session cannot bind server ports.
+2. Follow [SETUP.md](SETUP.md) to configure `.env.local`, Firebase AI Logic and App Check. Keep enforcement enabled. No credentials or debug tokens in chat.
+3. Set up supported desktop Chrome and explicitly initialize the device model. No model was downloaded by the agent. Run the [manual provider checklist](SETUP.md#manual-verification) for local text, local image, cloud, genuine hybrid fallback and offline inference in an already loaded tab.
+4. Commit these verification changes in the user's normal terminal using the updated README command. The session still has read-only `.git` access; no push is requested.
+5. Record actual browser/provider results here; **stop after Phase 1**. Phase 2 requires explicit authorization.
 
 The Chrome built-in-AI getting-started URL timed out twice; the accessible official Prompt API page supplied hardware requirements. Open Repair data/standard inspection is intentionally deferred to Phase 3. Source links and exact setup steps are consolidated in SETUP.md.

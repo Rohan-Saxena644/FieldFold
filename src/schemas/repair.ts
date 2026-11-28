@@ -9,13 +9,21 @@ export const inspectionChecks = [
   "Find the manufacturer documentation for the device category.",
   "Stop and consult a qualified technician if there is heat, swelling, leakage, or exposed wiring.",
 ] as const;
-export const deviceCategories = ["keyboard", "mouse", "headphones", "other", "unknown"] as const;
+export const deviceCategories = [
+  "keyboard",
+  "mouse",
+  "headphones",
+  "other",
+  "unknown",
+] as const;
 const entries = z.array(z.string().min(1).max(500)).max(10);
-export const repairSummarySchema = z.object({
-  deviceCategory: z.enum(deviceCategories),
-  reportedSymptoms: entries,
-  observations: entries,
-  unknownInformation: entries,
-  suggestedChecks: z.array(z.enum(inspectionChecks)).max(6),
-}).strict();
+export const repairSummarySchema = z
+  .object({
+    deviceCategory: z.enum(deviceCategories),
+    reportedSymptoms: entries,
+    observations: entries,
+    unknownInformation: entries,
+    suggestedChecks: z.array(z.enum(inspectionChecks)).max(6),
+  })
+  .strict();
 export type RepairSummary = z.infer<typeof repairSummarySchema>;

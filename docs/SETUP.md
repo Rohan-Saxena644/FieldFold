@@ -2,7 +2,13 @@
 
 ## Local prerequisites
 
-Use Node.js 22+ and npm. Run `npm install`, then `cp .env.example .env.local` and `npm run dev`. The project-local `.npmrc` keeps npm cache writes inside this repository. Commit the generated `package-lock.json` after a successful install; use `npm ci` for subsequent reproducible installs. Restart the development server after environment changes; public values are baked into production builds.
+Use Node.js 22+ and npm. Run `npm install`, then `cp .env.example .env.local` and `npm run dev`. The project-local `.npmrc` keeps npm cache writes inside this repository. Dependencies and the generated lockfile are now available. Commit `package-lock.json` with the verification changes; use `npm ci` for subsequent reproducible installs. Restart the development server after environment changes; public values are baked into production builds.
+
+## Verification in this coding session
+
+Lint, type checking and 43 unit tests pass. The production build passes with `npm run build -- --webpack`; the default Turbopack build requires a CSS-worker port that this sandbox forbids. Build-time TypeScript checks remain enabled using the compiler API configured in `next.config.ts`. The generated pages were inspected for the correct unconfigured state.
+
+HTTP/browser interaction remains pending: even `next start` on 127.0.0.1 is denied with `listen EPERM` here. Run `npm run start` in your normal terminal and visit http://localhost:3000. See README for the follow-up commit command. No genuine Nano/cloud inference has been verified.
 
 ## Firebase Console checklist
 
@@ -11,15 +17,15 @@ Use Node.js 22+ and npm. Run `npm install`, then `cp .env.example .env.local` an
 3. AI Services → AI Logic → Get started: choose **Gemini Developer API** and complete API enablement. Firebase manages the Gemini API key; never embed that server key in this client.
 4. Set these values locally in `.env.local`:
 
-   | Variable | Value |
-   | --- | --- |
-   | `NEXT_PUBLIC_FIREBASE_API_KEY` | Web config `apiKey` |
-   | `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Web config `authDomain` |
-   | `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Web config `projectId` |
-   | `NEXT_PUBLIC_FIREBASE_APP_ID` | Web config `appId` |
-   | `NEXT_PUBLIC_GEMINI_MODEL` | Supported model ID; example `gemini-3.5-flash-lite` |
-   | `NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY` | Public website site key for App Check |
-   | `NEXT_PUBLIC_APPCHECK_DEBUG` | `true` only for local `npm run dev`; otherwise `false` |
+   | Variable                                    | Value                                                  |
+   | ------------------------------------------- | ------------------------------------------------------ |
+   | `NEXT_PUBLIC_FIREBASE_API_KEY`              | Web config `apiKey`                                    |
+   | `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`          | Web config `authDomain`                                |
+   | `NEXT_PUBLIC_FIREBASE_PROJECT_ID`           | Web config `projectId`                                 |
+   | `NEXT_PUBLIC_FIREBASE_APP_ID`               | Web config `appId`                                     |
+   | `NEXT_PUBLIC_GEMINI_MODEL`                  | Supported model ID; example `gemini-3.5-flash-lite`    |
+   | `NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY` | Public website site key for App Check                  |
+   | `NEXT_PUBLIC_APPCHECK_DEBUG`                | `true` only for local `npm run dev`; otherwise `false` |
 
 5. Security → App Check → Apps: register the web app using **reCAPTCHA Enterprise**. Create a website key for the application’s actual domains and register the key with the same Firebase web app. Keep Firebase AI Logic enforcement enabled. Follow the provider setup linked below; if the console requires a billing change, stop and review it yourself rather than automatically upgrading.
 6. Localhost: use `NEXT_PUBLIC_APPCHECK_DEBUG=true` in `.env.local`. Start the app, open the lab, choose cloud, inspect the request and approve one attempt. The Firebase SDK prints a debug token in the **local browser DevTools console**. Register it in App Check → Apps → overflow menu → Manage debug tokens. Approve a fresh attempt. Never paste the token into chat, source, screenshots or a public environment variable. The debug flag is honored only in development on localhost/loopback; production ignores it.
@@ -60,18 +66,18 @@ Use synthetic, non-sensitive samples until the boundary is inspected.
 
 ## Troubleshooting
 
-| State | Action |
-| --- | --- |
-| Firebase configuration missing | Fill the four web config values and model ID, restart |
-| App Check missing/rejected | Register Enterprise site key/domains or local debug token; do not disable enforcement |
-| Unsupported | Current supported desktop Chrome, localhost/HTTPS, Prompt API available |
-| Downloadable/downloading | Explicitly initialize; allow time; inspect Chrome internals |
-| Initialization failed / model unavailable | Check modality, hardware, browser policy and download status; manually retry |
-| Offline cloud | Reconnect or use initialized local mode |
-| Quota | Wait; review Console quotas/rate limits; do not repeatedly retry |
-| Cloud unavailable | Verify configured supported model, provider enablement and connectivity |
-| Invalid structured result | Output rejected; deliberately retry or keep manual observations |
-| Browser storage unavailable | Continue in memory and export notes; check site-data permissions |
+| State                                     | Action                                                                                |
+| ----------------------------------------- | ------------------------------------------------------------------------------------- |
+| Firebase configuration missing            | Fill the four web config values and model ID, restart                                 |
+| App Check missing/rejected                | Register Enterprise site key/domains or local debug token; do not disable enforcement |
+| Unsupported                               | Current supported desktop Chrome, localhost/HTTPS, Prompt API available               |
+| Downloadable/downloading                  | Explicitly initialize; allow time; inspect Chrome internals                           |
+| Initialization failed / model unavailable | Check modality, hardware, browser policy and download status; manually retry          |
+| Offline cloud                             | Reconnect or use initialized local mode                                               |
+| Quota                                     | Wait; review Console quotas/rate limits; do not repeatedly retry                      |
+| Cloud unavailable                         | Verify configured supported model, provider enablement and connectivity               |
+| Invalid structured result                 | Output rejected; deliberately retry or keep manual observations                       |
+| Browser storage unavailable               | Continue in memory and export notes; check site-data permissions                      |
 
 Generic HTTP 401/403 is classified as an attestation/access failure; the UI should not be read as proof that App Check was the sole cause. API-key restrictions can also cause access failures. Inference duration includes SDK work (and may include provider-side latency); it is not a pure model benchmark.
 

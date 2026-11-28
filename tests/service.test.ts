@@ -1,69 +1,155 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { InferenceMode, InferenceSource } from "firebase/ai";
-import { samplePublicInput, serializeCloudPayload } from "@/lib/privacy/payload";
+import {
+  samplePublicInput,
+  serializeCloudPayload,
+} from "@/lib/privacy/payload";
 import type { InferenceRequest } from "@/lib/ai/service";
 
-const mock = vi.hoisted(() => ({ generate: vi.fn(), initialize: vi.fn(), getModel: vi.fn(), device: vi.fn(), verify: vi.fn(), firebase: vi.fn() }));
-vi.mock("firebase/ai", async (original) => ({ ...await original<typeof import("firebase/ai")>(), getGenerativeModel: mock.getModel }));
-vi.mock("@/lib/firebase/client", () => ({ firebaseAI: mock.firebase, verifyAppCheck: mock.verify }));
-vi.mock("@/lib/ai/device", async (original) => ({ ...await original<typeof import("@/lib/ai/device")>(), checkDevice: mock.device }));
-const output = { deviceCategory: "keyboard", reportedSymptoms: ["intermittent spacebar"], observations: [], unknownInformation: ["Cause unknown"], suggestedChecks: [] };
-const publicRequest = (policy: "hybrid" | "cloud"): Extract<InferenceRequest, { privacy: "approved-public" }> => ({ policy, privacy: "approved-public", input: samplePublicInput, approval: serializeCloudPayload(samplePublicInput) });
-async function service() { return (await import("@/lib/ai/service")).inferenceService; }
+const mock = vi.hoisted(() => ({
+  generate: vi.fn(),
+  initialize: vi.fn(),
+  getModel: vi.fn(),
+  device: vi.fn(),
+  verify: vi.fn(),
+  firebase: vi.fn(),
+}));
+vi.mock("firebase/ai", async (original) => ({
+  ...(await original<typeof import("firebase/ai")>()),
+  getGenerativeModel: mock.getModel,
+}));
+vi.mock("@/lib/firebase/client", () => ({
+  firebaseAI: mock.firebase,
+  verifyAppCheck: mock.verify,
+}));
+vi.mock("@/lib/ai/device", async (original) => ({
+  ...(await original<typeof import("@/lib/ai/device")>()),
+  checkDevice: mock.device,
+}));
+const output = {
+  deviceCategory: "keyboard",
+  reportedSymptoms: ["intermittent spacebar"],
+  observations: [],
+  unknownInformation: ["Cause unknown"],
+  suggestedChecks: [],
+};
+const publicRequest = (
+  policy: "hybrid" | "cloud",
+): Extract<InferenceRequest, { privacy: "approved-public" }> => ({
+  policy,
+  privacy: "approved-public",
+  input: samplePublicInput,
+  approval: serializeCloudPayload(samplePublicInput),
+});
+async function service() {
+  return (await import("@/lib/ai/service")).inferenceService;
+}
 beforeEach(() => {
-  vi.resetModules(); vi.resetAllMocks();
+  vi.resetModules();
+  vi.resetAllMocks();
   vi.stubGlobal("navigator", { onLine: true });
   vi.stubEnv("NEXT_PUBLIC_GEMINI_MODEL", "test-model");
-  mock.getModel.mockReturnValue({ generateContent: mock.generate, initializeDeviceModel: mock.initialize });
+  mock.getModel.mockReturnValue({
+    generateContent: mock.generate,
+    initializeDeviceModel: mock.initialize,
+  });
   mock.initialize.mockResolvedValue(undefined);
   mock.verify.mockResolvedValue(undefined);
-  mock.device.mockResolvedValue({ state: "available", modality: "text", message: "Test double" });
-  mock.generate.mockResolvedValue({ response: { inferenceSource: InferenceSource.ON_DEVICE, text: () => JSON.stringify(output) } });
+  mock.device.mockResolvedValue({
+    state: "available",
+    modality: "text",
+    message: "Test double",
+  });
+  mock.generate.mockResolvedValue({
+    response: {
+      inferenceSource: InferenceSource.ON_DEVICE,
+      text: () => JSON.stringify(output),
+    },
+  });
 });
-afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 describe("routing with test doubles (not genuine inference)", () => {
   it("uses ONLY_ON_DEVICE for private text and images", async () => {
     const instance = await service();
     await instance.initialize(true, () => {});
-    const result = await instance.run({ policy: "local", privacy: "private", text: "fictional-owner-123", image: { data: "YWJj", mimeType: "image/jpeg", width: 1, height: 1 } });
+    const result = await instance.run({
+      policy: "local",
+      privacy: "private",
+      text: "fictional-owner-123",
+      image: { data: "YWJj", mimeType: "image/jpeg", width: 1, height: 1 },
+    });
     expect(result.ok).toBe(true);
-    expect(mock.getModel.mock.calls[0]![1].mode).toBe(InferenceMode.ONLY_ON_DEVICE);
+    expect(mock.getModel.mock.calls[0]![1].mode).toBe(
+      InferenceMode.ONLY_ON_DEVICE,
+    );
     expect(mock.verify).not.toHaveBeenCalled();
-    expect(mock.generate.mock.calls[0]![0].contents[0].parts[2].inlineData.data).toBe("YWJj");
+    expect(
+      mock.generate.mock.calls[0]![0].contents[0].parts[2].inlineData.data,
+    ).toBe("YWJj");
     expect(JSON.stringify(result.trace)).not.toContain("fictional-owner-123");
   });
   it("fails closed without local initialization, without any provider call", async () => {
-    const result = await (await service()).run({ policy: "local", privacy: "private", text: "Private notes" });
+    const result = await (
+      await service()
+    ).run({ policy: "local", privacy: "private", text: "Private notes" });
     expect(result.trace.errorCode).toBe("initialization-required");
     expect(result.trace.inferenceDurationMs).toBeNull();
     expect(mock.generate).not.toHaveBeenCalled();
   });
   it("does not create a cloud fallback when local processing fails", async () => {
-    const instance = await service(); await instance.initialize(false, () => {});
+    const instance = await service();
+    await instance.initialize(false, () => {});
     mock.generate.mockRejectedValue(new Error("secret provider error"));
-    const result = await instance.run({ policy: "local", privacy: "private", text: "Private notes" });
+    const result = await instance.run({
+      policy: "local",
+      privacy: "private",
+      text: "Private notes",
+    });
     expect(result.ok).toBe(false);
     expect(mock.generate).toHaveBeenCalledTimes(1);
     expect(mock.getModel).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(result)).not.toContain("secret provider error");
   });
-  it.each([["hybrid", InferenceMode.PREFER_ON_DEVICE], ["cloud", InferenceMode.ONLY_IN_CLOUD]] as const)("uses SDK policy for %s and sends the reviewed request", async (policy, mode) => {
-    mock.generate.mockResolvedValue({ response: { inferenceSource: InferenceSource.IN_CLOUD, text: () => JSON.stringify(output) } });
-    const result = await (await service()).run(publicRequest(policy));
-    expect(result.ok).toBe(true);
-    expect(mock.getModel.mock.calls[0]![1].mode).toBe(mode);
-    expect(JSON.stringify(mock.generate.mock.calls[0]![0], null, 2)).toBe(serializeCloudPayload(samplePublicInput));
-    expect(result.trace.source).toBe("cloud");
-    expect(result.trace.inferenceDurationMs).toBeGreaterThanOrEqual(0);
-    expect(mock.verify).toHaveBeenCalledOnce();
-  });
+  it.each([
+    ["hybrid", InferenceMode.PREFER_ON_DEVICE],
+    ["cloud", InferenceMode.ONLY_IN_CLOUD],
+  ] as const)(
+    "uses SDK policy for %s and sends the reviewed request",
+    async (policy, mode) => {
+      mock.generate.mockResolvedValue({
+        response: {
+          inferenceSource: InferenceSource.IN_CLOUD,
+          text: () => JSON.stringify(output),
+        },
+      });
+      const result = await (await service()).run(publicRequest(policy));
+      expect(result.ok).toBe(true);
+      expect(mock.getModel.mock.calls[0]![1].mode).toBe(mode);
+      expect(JSON.stringify(mock.generate.mock.calls[0]![0], null, 2)).toBe(
+        serializeCloudPayload(samplePublicInput),
+      );
+      expect(result.trace.source).toBe("cloud");
+      expect(result.trace.inferenceDurationMs).toBeGreaterThanOrEqual(0);
+      expect(mock.verify).toHaveBeenCalledOnce();
+    },
+  );
   it("preserves unknown actual source", async () => {
-    mock.generate.mockResolvedValue({ response: { text: () => JSON.stringify(output) } });
+    mock.generate.mockResolvedValue({
+      response: { text: () => JSON.stringify(output) },
+    });
     const result = await (await service()).run(publicRequest("cloud"));
     expect(result.trace.source).toBe("unknown");
   });
   it("rejects malformed output while preserving the reported source", async () => {
-    mock.generate.mockResolvedValue({ response: { inferenceSource: InferenceSource.IN_CLOUD, text: () => "not JSON fictional-owner-123" } });
+    mock.generate.mockResolvedValue({
+      response: {
+        inferenceSource: InferenceSource.IN_CLOUD,
+        text: () => "not JSON fictional-owner-123",
+      },
+    });
     const result = await (await service()).run(publicRequest("cloud"));
     expect(result.trace.errorCode).toBe("invalid-output");
     expect(result.trace.source).toBe("cloud");
@@ -71,30 +157,52 @@ describe("routing with test doubles (not genuine inference)", () => {
   });
   it("rejects private data attached to a cloud-eligible request", async () => {
     const instance = await service();
-    const result = await instance.run({ ...publicRequest("hybrid"), image: { data: "secret" } } as unknown as InferenceRequest);
+    const result = await instance.run({
+      ...publicRequest("hybrid"),
+      image: { data: "secret" },
+    } as unknown as InferenceRequest);
     expect(result.trace.errorCode).toBe("privacy");
     expect(mock.getModel).not.toHaveBeenCalled();
   });
   it("rejects missing approval before provider initialization", async () => {
-    const result = await (await service()).run({ ...publicRequest("cloud"), approval: "" });
+    const result = await (
+      await service()
+    ).run({ ...publicRequest("cloud"), approval: "" });
     expect(result.trace.errorCode).toBe("privacy");
     expect(mock.getModel).not.toHaveBeenCalled();
   });
   it("rejects cloud while offline but allows initialized private local work", async () => {
     vi.stubGlobal("navigator", { onLine: false });
     const instance = await service();
-    expect((await instance.run(publicRequest("cloud"))).trace.errorCode).toBe("offline");
+    expect((await instance.run(publicRequest("cloud"))).trace.errorCode).toBe(
+      "offline",
+    );
     await instance.initialize(false, () => {});
-    expect((await instance.run({ policy: "local", privacy: "private", text: "Private notes" })).ok).toBe(true);
+    expect(
+      (
+        await instance.run({
+          policy: "local",
+          privacy: "private",
+          text: "Private notes",
+        })
+      ).ok,
+    ).toBe(true);
     expect(mock.verify).not.toHaveBeenCalled();
   });
   it("rejects overlapping requests without a duplicate provider call", async () => {
     let release!: (value: unknown) => void;
-    mock.generate.mockImplementation(() => new Promise(resolve => { release = resolve; }));
+    mock.generate.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          release = resolve;
+        }),
+    );
     const instance = await service();
     const first = instance.run(publicRequest("cloud"));
     await vi.waitFor(() => expect(mock.generate).toHaveBeenCalledOnce());
-    expect((await instance.run(publicRequest("cloud"))).trace.errorCode).toBe("busy");
+    expect((await instance.run(publicRequest("cloud"))).trace.errorCode).toBe(
+      "busy",
+    );
     release({ response: { text: () => JSON.stringify(output) } });
     await first;
     expect(mock.generate).toHaveBeenCalledOnce();

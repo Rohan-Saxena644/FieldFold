@@ -54,29 +54,33 @@ Source code: [Apache 2.0](LICENSE).
 
 ## Side-terminal commands for this restricted session
 
-The coding session currently cannot reach npm and has read-only access to `.git`. Your normal terminal can perform those operations without changing system permissions or using `sudo`.
+Dependencies are installed and the initial commit is `91b1826`. The session can run checks, but cannot bind a local server port or write `.git`.
 
-Install the declared packages, including the Firebase JavaScript SDK:
+Verified: lint, strict type checking, 43 unit tests, formatting, and the production build using Webpack. The default Turbopack build cannot run inside this sandbox because its CSS worker binds a port. To reproduce the verified build:
 
 ```bash
-cd /home/rev/projects/comeback/google_hybrid
-npm install --cache .npm-cache
+npm run build -- --webpack
 ```
 
-Once installation finishes, the coding session can inspect installed types and run the checks. Firebase Console setup is separate; see [SETUP.md](docs/SETUP.md). Do not install Firebase CLI or a global Firebase package for Phase 1.
+`next.config.ts` uses the supported TypeScript compiler API path (`experimental.useTypeScriptCli: false`) with installed TypeScript 5.9.3. Build-time type checking remains enabled; the detached CLI path returned empty configuration output in this environment.
 
-After verification and the status document have been finalized, create these two commits in your normal terminal:
+Start the app in your normal terminal and open http://localhost:3000:
 
 ```bash
 cd /home/rev/projects/comeback/google_hybrid
-git add .gitignore .npmrc .editorconfig .prettierignore .prettierrc.json .env.example AGENTS.md LICENSE package.json package-lock.json tsconfig.json next-env.d.ts next.config.ts eslint.config.mjs postcss.config.mjs vitest.config.ts
+npm run start
+```
+
+Use `npm run dev` instead while developing. Firebase Console and Chrome setup for genuine inference are in [SETUP.md](docs/SETUP.md). Do not install Firebase CLI or a global Firebase package for Phase 1.
+
+Commit the verification fixes, formatting and generated lockfile in your normal terminal:
+
+```bash
+cd /home/rev/projects/comeback/google_hybrid
+git add -A
 git diff --cached --stat
-git commit -m "chore: establish FieldFold application and tooling"
-git add src tests README.md docs
-git diff --cached --stat
-git commit -m "feat: add Phase 1 repair inference lab and privacy boundary"
+git commit -m "fix: verify Phase 1 against installed Firebase SDK"
 git status --short
-git log -2 --oneline
 ```
 
-The commands do not push anything. `.env.local`, npm cache and dependencies are ignored. If Git reports that author identity is missing, set your chosen name/email for **this repository only** using `git config user.name "Your Name"` and `git config user.email "your-email@example.com"`, then retry the commit. Do not use `--global` unless you independently want to change all your repositories.
+These commands do not push. `.env.local`, npm cache and dependencies are ignored. No new commit has been made by the coding session.
