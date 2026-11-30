@@ -6,12 +6,22 @@ import {
   type InferencePolicy,
 } from "@/types/inference";
 
-class FieldFoldDatabase extends Dexie {
+import type { Passport, CaptureDraft, StoredPhoto } from "@/schemas/passport";
+
+export class FieldFoldDatabase extends Dexie {
   preferences!: Table<{ key: string; value: InferencePolicy }, string>;
   traces!: Table<ExecutionTrace, string>;
-  constructor() {
-    super("fieldfold-v1");
+  repairs!: Table<Passport, string>;
+  captureDrafts!: Table<CaptureDraft, string>;
+  repairImages!: Table<StoredPhoto, string>;
+  constructor(name = "fieldfold-v1") {
+    super(name);
     this.version(1).stores({ preferences: "key", traces: "id,startedAt" });
+    this.version(2).stores({
+      repairs: "id,updatedAt,outcome",
+      captureDrafts: "id",
+      repairImages: "repairId",
+    });
   }
 }
 let database: FieldFoldDatabase | undefined;
@@ -54,10 +64,25 @@ export async function saveTrace(trace: ExecutionTrace) {
     await db.traces.bulkDelete(old);
   });
 }
-export async function clearLocalData() {
+export async function clearLabData() {
   const db = localDatabase();
   await db.transaction("rw", db.preferences, db.traces, async () => {
     await db.preferences.clear();
     await db.traces.clear();
   });
+}
+export async function readTraceHistory() {
+  const records = await localDatabase()
+    .traces.orderBy("startedAt")
+    .reverse()
+    .limit(30)
+    .toArray();
+  const parsed = records.map((record) => traceSchema.safeParse(record));
+  return {
+    traces: parsed.flatMap((r) => (r.success ? [r.data] : [])),
+    invalidCount: parsed.filter((r) => !r.success).length,
+  };
+}
+export async function clearTraceHistory() {
+  await localDatabase().traces.clear();
 }
