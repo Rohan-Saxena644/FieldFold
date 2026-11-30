@@ -2,13 +2,11 @@
 
 ## Local prerequisites
 
-Use Node.js 22+ and npm. Run `npm install`, then `cp .env.example .env.local` and `npm run dev`. The project-local `.npmrc` keeps npm cache writes inside this repository. Dependencies and the generated lockfile are now available. Commit `package-lock.json` with the verification changes; use `npm ci` for subsequent reproducible installs. Restart the development server after environment changes; public values are baked into production builds.
+Use Node.js 22+ and npm. For a fresh checkout run `npm ci`. The manual repair workflow needs no environment values. For optional AI, copy `.env.example` to `.env.local` and fill the values below. Use `npm run dev -- --port 3001` for development; production/PWA tests use `npm run build -- --webpack` then `npm run start` on port 3000. The project-local `.npmrc` keeps npm cache writes inside this repository. Dependencies and the generated lockfile are now available. Commit `package-lock.json` with the verification changes; use `npm ci` for subsequent reproducible installs. Restart the development server after environment changes; public values are baked into production builds.
 
 ## Verification in this coding session
 
-Lint, type checking and 43 unit tests pass. The production build passes with `npm run build -- --webpack`; the default Turbopack build requires a CSS-worker port that this sandbox forbids. Build-time TypeScript checks remain enabled using the compiler API configured in `next.config.ts`. The generated pages were inspected for the correct unconfigured state.
-
-HTTP/browser interaction remains pending: even `next start` on 127.0.0.1 is denied with `listen EPERM` here. Run `npm run start` in your normal terminal and visit http://localhost:3000. See README for the follow-up commit command. No genuine Nano/cloud inference has been verified.
+Lint, type checking, 97 unit tests and the Webpack production build pass. Thirteen actual Firefox checks passed in isolated test profiles, including persistence and a cold browser reopen with the origin server stopped. HTTP smoke checks passed after approved local-network access. Genuine Chrome Nano/cloud inference is still unverified. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for exact coverage.
 
 ## Firebase Console checklist
 
@@ -29,7 +27,7 @@ HTTP/browser interaction remains pending: even `next start` on 127.0.0.1 is deni
 
 5. Security → App Check → Apps: register the web app using **reCAPTCHA Enterprise**. Create a website key for the application’s actual domains and register the key with the same Firebase web app. Keep Firebase AI Logic enforcement enabled. Follow the provider setup linked below; if the console requires a billing change, stop and review it yourself rather than automatically upgrading.
 6. Localhost: use `NEXT_PUBLIC_APPCHECK_DEBUG=true` in `.env.local`. Start the app, open the lab, choose cloud, inspect the request and approve one attempt. The Firebase SDK prints a debug token in the **local browser DevTools console**. Register it in App Check → Apps → overflow menu → Manage debug tokens. Approve a fresh attempt. Never paste the token into chat, source, screenshots or a public environment variable. The debug flag is honored only in development on localhost/loopback; production ignores it.
-7. Google Cloud Console → APIs & Services → Credentials: review the Firebase **client** key’s API restrictions for the required Firebase services and HTTP referrer restrictions for your app’s origins (including localhost during development). Keep reCAPTCHA’s domain allowlist consistent. No Firebase Authentication is used in Phase 1, so an Authentication authorized-domain list is not required. `authDomain` is simply part of the web config.
+7. Google Cloud Console → APIs & Services → Credentials: review the Firebase **client** key’s API restrictions for the required Firebase services and HTTP referrer restrictions for your app’s origins (including localhost during development). Keep reCAPTCHA’s domain allowlist consistent. No Firebase Authentication is used, so an Authentication authorized-domain list is not required. `authDomain` is simply part of the web config.
 8. Review AI Logic quota/rate limits in Console before real tests. Keep within the no-cost provider limits. No automatic retries are implemented. No cloud resources are created by this repository.
 
 Firebase client config and the reCAPTCHA site key are public identifiers, not authorization secrets. Access is protected by App Check and service restrictions. Debug tokens, service-account private keys and the provider’s Gemini server key are secrets. Do not commit `.env.local`. There are no credentials in `.env.example`.
@@ -50,6 +48,8 @@ Firefox can exercise the app shell and approved cloud requests. It cannot valida
 
 ## Manual verification
 
+The full repair/PWA checklist is in [PHASE_2_VERIFICATION.md](PHASE_2_VERIFICATION.md). The following checks apply to the separate Inference Lab; its raw test input is deliberately memory-only.
+
 Use synthetic, non-sensitive samples until the boundary is inspected.
 
 - Start without environment config: `/`, `/lab`, `/privacy` render; lab shows setup-required, and Firefox readiness reports unsupported without crashing.
@@ -59,10 +59,10 @@ Use synthetic, non-sensitive samples until the boundary is inspected.
 - For the image smoke test, use a valid small JPEG/PNG, check **image** readiness, initialize, and run local. Verify source and cautious observations. Oversized, mismatched MIME/signature and non-image files are rejected. Unsupported image inference must fail locally; no cloud workaround.
 - Switch to cloud. Private editable text/image disappears from the request controls and is excluded from the payload. Inspect the generation request, approve, run, and confirm actual source `cloud` and a successful App Check-protected response.
 - Switch to hybrid. Review and approve. With Nano ready, inspect actual source; then in a separate browser/profile without Prompt API, repeat to exercise genuine SDK cloud fallback. Never infer the source from the policy. No synthetic fallback result is acceptable.
-- After setup and one successful local run, disconnect networking in an **already loaded tab** and run local again. Cloud should fail with the offline state. Phase 1 does not include a service worker and does not promise offline page reloads.
+- After setup and one successful local run, disconnect networking in an **already loaded tab** and run local again. Cloud should fail with the offline state. For offline page reloads and full repair capture, prepare the production shell and follow PHASE_2_VERIFICATION.md.
 - Modify any public field or policy after checking approval: approval resets. Every attempt consumes approval. Unapproved requests cannot be run.
 - Observe at least one real failure (e.g. unregistered development App Check token), then correct configuration and retry deliberately. Keep enforcement enabled. Provider messages are sanitized, not echoed into the UI or history.
-- Check keyboard focus, labels, narrow layouts and reduced-motion settings manually. Browser screenshot/interaction QA remains pending until a browser is available.
+- Check keyboard focus, labels, narrow layouts and reduced-motion settings manually. The isolated Firefox smoke pass covers some of these checks; Chrome and a complete accessibility audit remain separate.
 
 ## Troubleshooting
 
@@ -94,4 +94,10 @@ Generic HTTP 401/403 is classified as an attestation/access failure; the UI shou
 - [Chrome built-in AI getting started](https://developer.chrome.com/docs/ai/get-started) — timed out twice during this session; hardware guidance was verified on the Prompt API page instead.
 - [Competition rules](https://firebasehybridaihackathon.devpost.com/rules) — reviewed for context; submission audit belongs to Phase 5.
 
-Open Repair Alliance downloads and ORDS are deferred to Phase 3: inspect real schema, identifiers, license and redistribution terms before importing any records. No dataset claims are made in Phase 1.
+The curated Open Repair Alliance subset and ORDS field-aligned export are implemented. Source hashes, license, transformations and limitations are documented in [PHASE_3_VERIFICATION.md](PHASE_3_VERIFICATION.md).
+
+## Phase 3 additions
+
+Historical evidence search and the privacy observatory need no credentials. Cloud evidence comparison uses the same Firebase AI Logic model/App Check setup, always cloud-only and only after exact per-request approval. Its inputs are fixed choices and selected bundled public records; private notes and photos remain local.
+
+Optional Firestore contributions are disabled by default in both `.env.example` and `firestore.rules`. Do not enable the UI flag alone. The operator must separately validate the complete Firestore rules and enable Firestore App Check enforcement before an authorized deployment. No authentication system or automatic public feed exists. See [PHASE_3_VERIFICATION.md](PHASE_3_VERIFICATION.md) for the exact allowlist, provenance, deployment prerequisites and honest validation limits.

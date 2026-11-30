@@ -1,0 +1,60 @@
+# Phase 3: evidence, privacy and interoperability
+
+Authorized on 2026-11-30; the user subsequently authorized Phases 4 and 5 for the hackathon release. Deployment/account actions and genuine provider verification still need their available credentials and final execution. Phase 2 browser acceptance remains relevant: [PHASE_2_VERIFICATION.md](PHASE_2_VERIFICATION.md).
+
+## Provenance and license
+
+The upstream [Open Repair Alliance repository](https://github.com/openrepair/data) and its `tableschema.json` identify the dataset license as [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The [ORDS 0.3 standard](https://standard.openrepair.org/standard.html) describes required and optional fields. Its documentation license is also [CC BY-SA 4.0](https://standard.openrepair.org/document.html).
+
+The fetched main-branch commit is `d1b2ab5a7b05c96645f5d4afec7951fc912639e1`. The source CSV is `OpenRepairData_v0.3_aggregate_202607_eee.csv`: 80,391,622 bytes, 416,282 records, SHA-256 `c1362071b53405619e1fa89f8a0b6d0c6ebdfec71b6002e3458223654a29a157`. Its actual Git LFS bytes were downloaded and matched against the repository LFS pointer. Download used explicitly approved network access; no npm, browser or model installation occurred.
+
+`src/data/ora/manifest.json` records the pinned source/download URLs, hashes of the unmodified upstream README/schema, retrieval date, attribution and transformation description. `records.json` contains 15 individually reviewed English records contributed by The Restart Project: five each for computer keyboards, mice and headphones. Each preserves the source ID, logical record number (excluding the header), provider, category fields, reported outcome and original problem text. Country, brand, date, group and other fields are omitted. Category and symptom annotations are FieldFold interpretations, not original ORDS fields. This subset and its annotations retain CC BY-SA 4.0; application code retains Apache-2.0.
+
+This is a small, deliberately selected sample, **not representative** of the whole dataset or repair success rates. No invented records or FieldFold community activity are included. Musical keyboards, ambiguous musical-instrument descriptions, procedural repair text and text with apparent identifying details were excluded. Short descriptions may lack detail; reported “Fixed” outcomes have not been independently verified. Preserve source IDs, attribution, modification notices and ShareAlike licensing when reusing this subset.
+
+Reproduce the verification using the download URL from the manifest, then:
+
+```bash
+npm run verify:evidence -- /path/to/OpenRepairData_v0.3_aggregate_202607_eee.csv
+```
+
+The script performs no download. It verifies the full CSV hash/size/count, copied upstream files, every selected field and every logical row number. It was run successfully against the downloaded source. The 80 MB source is not shipped with the app; the curated subset is bundled in compiled assets.
+
+## Implemented boundaries
+
+- `/evidence`: local category filter; rank = 10 for the same category plus 5 for the same curated symptom tag; deterministic source-ID tie breaking; at most five results. No matches for other/unknown categories. External observation is not scored. Scores are retrieval weights, not probabilities or measured success rates. The source license and selection limitations are visible.
+- Optional synthesis uses `inferenceService.synthesize` in `src/lib/ai`, always `ONLY_IN_CLOUD`. A strict object accepts only the three enum choices and 1–5 distinct IDs from the current local candidate set. The builder reconstructs public records from the bundled catalog; caller-supplied text, images, replacement evidence or additional fields fail closed. The exact `generateContent` argument is shown with model/SDK metadata disclosure. Changing inputs or selected records invalidates approval; the UI consumes approval on every attempt, including failure. There is no application retry or background upload.
+- Output is runtime-validated, rendered as text and limited to fixed cautious hypothesis/unknown/check vocabularies. Every citation must be among the selected IDs. Nontrivial hypotheses additionally require corresponding terms in each cited source text (controls, connection or audio); this is a conservative lexical constraint, not semantic proof. Hypotheses remain unverified and cannot be automatically applied to a passport. Results live in the tab and can be exported with input, trace and provenance.
+- `/observatory`: the last 30 sanitized inference traces across lab, repair and evidence tasks. It shows requested policy versus SDK-reported source, input privacy class, browser online flag, measured total/provider duration and safe error codes; unknown remains unknown. Filter/export/clear operate locally. Invalid stored traces are counted and omitted from display/export. No prompts, photographs, evidence IDs, provider messages or outputs are telemetry. History is not a tamper-proof audit log or benchmark.
+- Workspace ORDS export: local CSV with v0.3 field names, source-matched category mappings (PC accessory 22; Headphones 11), user-entered provider/country/event date/status, and a review of the exact file. No fabricated repair event or repairability mapping; unavailable fields stay empty, unknown categories stay unmapped. Country format is checked; the user must verify that it is a real ISO alpha-3 code. Reported symptoms and brand are included and can be identifying; notes, photos and AI drafts are excluded. CSV quoting and formula neutralization are tested. No compliance certification or automatic licensing/publication claim is made.
+- `/evidence` and `/observatory` are added to production precaching. Source/license links need connectivity. Firestore and AI requests remain outside worker caching.
+
+## Optional contributions: default closed
+
+The workspace contribution UI is hidden unless `NEXT_PUBLIC_COMMUNITY_CONTRIBUTIONS=true`. The shipped `firestore.rules` also returns `false` from `submissionsEnabled()`. **No Firestore resources, rules or data were deployed or created.**
+
+The client asks the user to re-enter enum choices rather than reading a passport. The only document fields are `schemaVersion`, `deviceCategory`, `reportedSymptom`, `externalObservation`, `outcome`, and `license: CC0-1.0`. Its UUID receipt is generated independently of local repair IDs. A review displays the exact path and data, describes reuse and network metadata, and requires separate one-attempt consent. The Firebase app initializes App Check before Firestore, without requiring a Gemini model. Firestore Lite is used to avoid offline write persistence. Acknowledgment is required for success; uncertain errors say that a write may have reached the server. The form locks after one attempt and offers a local receipt download.
+
+Before an authorized operator enables this optional path:
+
+1. Use an approved Firebase environment within the existing resource constraints. Keep Firebase AI Logic App Check enforcement enabled, and **separately enable Cloud Firestore App Check enforcement**. Client attestation alone cannot enforce it at the server. Verify requests without a valid token are rejected.
+2. Validate `firestore.rules` in a real emulator. The default rules reject every operation. For the enabled branch, change `submissionsEnabled()` in a test copy and prove: valid create succeeds; unknown keys, wrong types/enums, wrong schema/license, malformed receipt IDs and private fields fail; overwrite, update, delete, get/list and all other collections fail. A deployed ruleset with other broad allows can override intended restrictions: review the complete ruleset.
+3. There is no authentication/ownership system, rate-limit backend, duplicate detection or self-service withdrawal. App Check is not proof of a real repair and does not prevent all abuse. The operator must review resource/abuse controls and decide whether to enable anonymous create-only submissions. All client reads are denied; received contributions are unverified and never automatically enter the evidence catalog. A receipt can be used for operator-assisted deletion, subject to the operator’s process.
+4. Only after explicit deployment authorization, server enforcement and real rule validation, enable the rule branch and UI flag together. Restart/rebuild to apply the public environment flag. Test one expressly approved contribution and retain its receipt; do not treat mock tests as Firestore validation.
+
+References checked: [Firebase hybrid setup](https://firebase.google.com/docs/ai-logic/hybrid/web/get-started), [Firestore field allowlists](https://firebase.google.com/docs/firestore/security/rules-fields), [App Check enforcement](https://firebase.google.com/docs/app-check/enable-enforcement), [Firestore Lite](https://firebase.google.com/docs/firestore/solutions/firestore-lite). Installed `@firebase/ai` and Firestore Lite declarations were checked for `ONLY_IN_CLOUD`, `inferenceSource`, structured output, `getFirestore`, `doc` and `setDoc`.
+
+## Acceptance coverage and remaining real-provider checks
+
+1. Build and start production. Open `/evidence` with no credentials: unknown category shows an honest empty state; selecting keyboard gives five real source records. Changing symptom to intermittent operation ranks `restart_9379` first. Inspect the attribution and pinned source ID.
+2. Wait for the updated offline application shell; close all app windows so it activates, then cold-open `/evidence` offline. Verify the full catalog/query UI and `/observatory` work offline. An external source link should require connectivity. Repeat with DevTools network inspection; no private or Firestore response should enter the cache.
+3. Select records and inspect the request. Approve, then change a choice or record: approval and results must clear. Attempt without configuration/offline: retain local search and show a recoverable error. No local notes/photos should appear in request, trace or export.
+4. With user-provided Firebase config and enforced App Check, approve one real synthesis. Verify the network payload, actual SDK source, timing, citation resolution and bounded output; export it. Invalid output must show a safe error and preserve actual source metadata. This session did not make that provider request.
+5. In the observatory, refresh after a lab/repair/evidence attempt. Filter and export; inspect the file for metadata-only content. Confirm Clear inference history keeps preferences and passports. Storage errors must be visible.
+6. In a workspace, save a reported problem. Enter actual provider/country/event/date/status and inspect ORDS CSV. Change details and save: old approval must no longer apply. Verify quoted/newline cells, spreadsheet formula protection, empty unavailable fields and no private notes/images. Do not publish the private CSV as anonymous data.
+7. Check the contribution UI is absent by default. Only in an independently authorized and verified environment, follow the contribution tests above. Simulate a lost acknowledgment and verify the UI does not claim nothing was uploaded or silently retry.
+8. Keyboard-test all controls and source/citation links; inspect narrow/mobile layouts and reduced-motion behavior. No browser installation or configuration change was performed in this session.
+
+Automated tests use Firebase doubles, fake IndexedDB and a service-worker VM. Static rule checks only confirm the shipped default and field parity; they do not execute Firestore rules. Genuine provider, App Check, emulator and real-browser validation must be recorded separately.
+
+Phase 4 follow-up: an installed Firefox in a temporary isolated profile now passes the manual journal/evidence smoke checks, service-worker installation, capture recovery and a cold browser restart with the origin server stopped. This is a Firefox server-unavailability check, not Chrome/Nano validation or a complete network-offline/update/recovery audit. See `PROJECT_STATUS.md` for exact final results.

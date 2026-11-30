@@ -1,0 +1,148 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>FieldFold silent demo renderer</title>
+<style>
+  body {
+    margin: 0;
+    background: #252d29;
+    color: white;
+    font: 16px sans-serif;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+  }
+</style>
+<canvas width="1440" height="1080"></canvas>
+<script>
+  // Render only genuine screenshots captured by record-demo.py. No AI output is generated.
+  window.renderDemo = async () => {
+    const manifest = await (await fetch("manifest.json")).json();
+    const canvas = document.querySelector("canvas");
+    const ctx = canvas.getContext("2d");
+    const slides = await Promise.all(
+      manifest.slides.map(async (slide) => {
+        const image = new Image();
+        image.src = slide.image;
+        await image.decode();
+        return { ...slide, image };
+      }),
+    );
+    const mimeType = "video/webm;codecs=vp8";
+    if (!MediaRecorder.isTypeSupported(mimeType))
+      throw new Error("VP8 recording unavailable");
+    const stream = canvas.captureStream(25);
+    const recorder = new MediaRecorder(stream, {
+      mimeType,
+      videoBitsPerSecond: 4500000,
+    });
+    const chunks = [];
+    recorder.ondataavailable = (e) => {
+      if (e.data.size) chunks.push(e.data);
+    };
+    const finished = new Promise((resolve) => {
+      recorder.onstop = resolve;
+    });
+    let index = 0;
+    let start;
+    let recording = false;
+    const duration = slides.reduce((sum, slide) => sum + slide.seconds, 0);
+    function lines(text, maxWidth) {
+      const result = [];
+      let current = "";
+      for (const word of text.split(" ")) {
+        const next = current ? current + " " + word : word;
+        if (ctx.measureText(next).width > maxWidth && current) {
+          result.push(current);
+          current = word;
+        } else current = next;
+      }
+      if (current) result.push(current);
+      return result;
+    }
+    function draw(now) {
+      if (start === undefined) start = now;
+      const elapsed = (now - start) / 1000;
+      let offset = 0;
+      index = slides.findIndex((slide) => {
+        offset += slide.seconds;
+        return elapsed < offset;
+      });
+      if (index < 0) {
+        recorder.stop();
+        return;
+      }
+      const slide = slides[index];
+      ctx.fillStyle = "#f5f3ec";
+      ctx.fillRect(0, 0, 1440, 1080);
+      ctx.fillStyle = "#184b3a";
+      ctx.fillRect(0, 0, 1440, 54);
+      ctx.font = "bold 23px Arial";
+      ctx.fillStyle = "#fffef9";
+      ctx.fillText("FieldFold", 28, 35);
+      ctx.font = "18px Arial";
+      ctx.fillText(slide.section, 170, 35);
+      ctx.textAlign = "right";
+      ctx.fillText("SILENT WALKTHROUGH · DEMO RECORD", 1412, 35);
+      ctx.textAlign = "left";
+      const scale = Math.min(
+        1440 / slide.image.width,
+        834 / slide.image.height,
+      );
+      const w = slide.image.width * scale,
+        h = slide.image.height * scale;
+      ctx.drawImage(slide.image, (1440 - w) / 2, 54, w, h);
+      ctx.fillStyle = "#123a2e";
+      ctx.fillRect(0, 888, 1440, 192);
+      ctx.font = "bold 31px Arial";
+      ctx.fillStyle = "#fffef9";
+      const caption = lines(slide.caption, 1320);
+      caption.forEach((line, i) => ctx.fillText(line, 60, 940 + i * 41));
+      ctx.font = "16px Arial";
+      ctx.fillStyle = "#b7c59e";
+      ctx.fillText(
+        "Real browser captures · sample repair · no successful AI inference shown",
+        60,
+        1054,
+      );
+      ctx.fillStyle = "#b7c59e";
+      ctx.fillRect(0, 1076, (1440 * elapsed) / duration, 4);
+      if (!recording) {
+        recorder.start(1000);
+        recording = true;
+      }
+      window.renderProgress = { index, elapsed, duration };
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+    await finished;
+    stream.getTracks().forEach((track) => track.stop());
+    const blob = new Blob(chunks, { type: "video/webm" });
+    const response = await fetch("/video", { method: "POST", body: blob });
+    if (!response.ok) throw new Error("Could not save video");
+    const video = document.createElement("video");
+    video.muted = true;
+    video.src = URL.createObjectURL(blob);
+    await new Promise((resolve, reject) => {
+      video.onloadedmetadata = resolve;
+      video.onerror = reject;
+    });
+    // MediaRecorder WebM can report infinite metadata duration until seeking.
+    if (!Number.isFinite(video.duration)) {
+      video.currentTime = 1e9;
+      await new Promise((resolve) => {
+        video.onseeked = resolve;
+      });
+    }
+    window.renderResult = {
+      bytes: blob.size,
+      mimeType,
+      width: video.videoWidth,
+      height: video.videoHeight,
+      duration: Number.isFinite(video.duration) ? video.duration : duration,
+      plannedDuration: duration,
+      audioTracks: stream.getAudioTracks().length,
+    };
+    return window.renderResult;
+  };
+</script>
