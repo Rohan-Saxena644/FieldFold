@@ -7,6 +7,15 @@ import {
   type GenerateContentRequest,
 } from "firebase/ai";
 import { z } from "zod";
+import {
+  approvedSynthesisPayload,
+  hypothesisOptions,
+  unknownOptions,
+  synthesisInputSchema,
+  validateSynthesis,
+  type SynthesisInput,
+  type Synthesis,
+} from "@/lib/evidence/synthesis";
 import { firebaseAI, verifyAppCheck } from "@/lib/firebase/client";
 import { setupStatus } from "@/lib/firebase/config";
 import {
@@ -31,7 +40,13 @@ import type {
 } from "@/types/inference";
 
 export type InferenceRequest =
-  | { policy: "local"; privacy: "private"; text: string; image?: LocalImage }
+  | {
+      policy: "local";
+      privacy: "private";
+      text: string;
+      image?: LocalImage;
+      task?: "repair-passport";
+    }
   | {
       policy: "hybrid" | "cloud";
       privacy: "approved-public";
@@ -54,10 +69,32 @@ const outputSchema = Schema.object({
     }),
   },
 });
+const synthesisOutputSchema = Schema.object({
+  properties: {
+    hypotheses: Schema.array({
+      items: Schema.object({
+        properties: {
+          statement: Schema.enumString({ enum: [...hypothesisOptions] }),
+          evidenceIds: Schema.array({ items: Schema.string() }),
+        },
+      }),
+    }),
+    unknowns: Schema.array({
+      items: Schema.enumString({ enum: [...unknownOptions] }),
+    }),
+    suggestedChecks: Schema.array({
+      items: Schema.enumString({ enum: [...inspectionChecks] }),
+    }),
+  },
+});
+export type SynthesisResult =
+  | { ok: true; data: Synthesis; trace: ExecutionTrace }
+  | { ok: false; error: ReturnType<typeof safeError>; trace: ExecutionTrace };
 const localInputSchema = z
   .object({
     policy: z.literal("local"),
     privacy: z.literal("private"),
+    task: z.literal("repair-passport").optional(),
     text: z.string().trim().min(1).max(2000),
     image: z
       .object({
@@ -85,8 +122,8 @@ class InferenceService {
   private models = new Map<string, GenerativeModel>();
   private initialized = new Set<string>();
   private busy = false;
-  private model(policy: InferencePolicy, image: boolean) {
-    const key = `${policy}:${image}`;
+  private model(policy: InferencePolicy, image: boolean, synthesis = false) {
+    const key = synthesis ? "cloud:synthesis" : `${policy}:${image}`;
     if (!this.models.has(key)) {
       this.models.set(
         key,
@@ -96,7 +133,7 @@ class InferenceService {
             model: setupStatus().model!,
             generationConfig: {
               responseMimeType: "application/json",
-              responseSchema: outputSchema,
+              responseSchema: synthesis ? synthesisOutputSchema : outputSchema,
               maxOutputTokens: 1200,
             },
           },
@@ -108,6 +145,73 @@ class InferenceService {
       );
     }
     return this.models.get(key)!;
+  }
+
+  async synthesize(request: {
+    input: SynthesisInput;
+    approval: string;
+  }): Promise<SynthesisResult> {
+    const start = performance.now();
+    const trace: ExecutionTrace = {
+      id: crypto.randomUUID(),
+      startedAt: new Date().toISOString(),
+      task: "evidence-synthesis",
+      privacy: "approved-public",
+      policy: "cloud",
+      source: "unknown",
+      durationMs: 0,
+      inferenceDurationMs: null,
+      online: typeof navigator !== "undefined" && navigator.onLine,
+      status: "error",
+    };
+    let ownsLock = false;
+    let inferenceStart: number | undefined;
+    try {
+      if (this.busy) throw new InferenceError("busy");
+      this.busy = true;
+      ownsLock = true;
+      const parsed = z
+        .object({ input: synthesisInputSchema, approval: z.string() })
+        .strict()
+        .safeParse(request);
+      if (!parsed.success) throw new InferenceError("privacy");
+      const payload = approvedSynthesisPayload(
+        parsed.data.input,
+        parsed.data.approval,
+      );
+      if (!trace.online) throw new InferenceError("offline");
+      const model = this.model("cloud", false, true);
+      await verifyAppCheck();
+      inferenceStart = performance.now();
+      const result = await model.generateContent(payload);
+      trace.inferenceDurationMs = Math.round(
+        performance.now() - inferenceStart,
+      );
+      trace.source = actualSource(result.response.inferenceSource);
+      let data: Synthesis;
+      try {
+        data = validateSynthesis(
+          JSON.parse(result.response.text()),
+          parsed.data.input,
+        );
+      } catch {
+        throw new InferenceError("invalid-output");
+      }
+      trace.status = "success";
+      trace.durationMs = Math.round(performance.now() - start);
+      return { ok: true, data, trace };
+    } catch (error) {
+      if (inferenceStart !== undefined && trace.inferenceDurationMs === null)
+        trace.inferenceDurationMs = Math.round(
+          performance.now() - inferenceStart,
+        );
+      const safe = safeError(error);
+      trace.errorCode = safe.code;
+      trace.durationMs = Math.round(performance.now() - start);
+      return { ok: false, error: safe, trace };
+    } finally {
+      if (ownsLock) this.busy = false;
+    }
   }
 
   async initialize(
@@ -153,7 +257,12 @@ class InferenceService {
     const trace: ExecutionTrace = {
       id: crypto.randomUUID(),
       startedAt: new Date().toISOString(),
-      task: hasImage ? "image-smoke-test" : "repair-summary",
+      task:
+        request.policy === "local" && request.task === "repair-passport"
+          ? "repair-passport"
+          : hasImage
+            ? "image-smoke-test"
+            : "repair-summary",
       privacy: request.privacy,
       policy: request.policy,
       source: "unknown",

@@ -5,6 +5,10 @@ import {
   serializeCloudPayload,
 } from "@/lib/privacy/payload";
 import type { InferenceRequest } from "@/lib/ai/service";
+import {
+  serializeSynthesisPayload,
+  type SynthesisInput,
+} from "@/lib/evidence/synthesis";
 
 const mock = vi.hoisted(() => ({
   generate: vi.fn(),
@@ -72,6 +76,102 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 describe("routing with test doubles (not genuine inference)", () => {
+  const synthesisInput: SynthesisInput = {
+    description: samplePublicInput,
+    evidenceIds: ["restart_2947"],
+  };
+  const synthesisRequest = () => ({
+    input: synthesisInput,
+    approval: serializeSynthesisPayload(synthesisInput),
+  });
+  const synthesisOutput = {
+    hypotheses: [
+      {
+        statement: "The cause remains unknown.",
+        evidenceIds: ["restart_2947"],
+      },
+    ],
+    unknowns: ["Whether the historical case has the same cause."],
+    suggestedChecks: [],
+  };
+  it("uses ONLY_IN_CLOUD and the exact approved public evidence payload for synthesis", async () => {
+    mock.generate.mockResolvedValue({
+      response: {
+        inferenceSource: InferenceSource.IN_CLOUD,
+        text: () => JSON.stringify(synthesisOutput),
+      },
+    });
+    const result = await (await service()).synthesize(synthesisRequest());
+    expect(result.ok).toBe(true);
+    expect(mock.getModel.mock.calls[0]![1].mode).toBe(
+      InferenceMode.ONLY_IN_CLOUD,
+    );
+    expect(JSON.stringify(mock.generate.mock.calls[0]![0], null, 2)).toBe(
+      synthesisRequest().approval,
+    );
+    expect(mock.verify).toHaveBeenCalledOnce();
+    expect(result.trace.task).toBe("evidence-synthesis");
+    expect(result.trace.source).toBe("cloud");
+    expect(JSON.stringify(result.trace)).not.toContain("restart_2947");
+  });
+  it("blocks synthesis approval mismatch and extra private fields before initializing a provider", async () => {
+    const instance = await service();
+    expect(
+      (await instance.synthesize({ ...synthesisRequest(), approval: "" })).trace
+        .errorCode,
+    ).toBe("privacy");
+    expect(
+      (
+        await instance.synthesize({
+          ...synthesisRequest(),
+          notes: "private",
+        } as Parameters<typeof instance.synthesize>[0])
+      ).trace.errorCode,
+    ).toBe("privacy");
+    expect(mock.getModel).not.toHaveBeenCalled();
+  });
+  it("rejects synthesis offline and when attestation fails without invoking generation", async () => {
+    const instance = await service();
+    vi.stubGlobal("navigator", { onLine: false });
+    expect(
+      (await instance.synthesize(synthesisRequest())).trace.errorCode,
+    ).toBe("offline");
+    vi.stubGlobal("navigator", { onLine: true });
+    mock.verify.mockRejectedValue(new Error("secret-token"));
+    const failed = await instance.synthesize(synthesisRequest());
+    expect(failed.ok).toBe(false);
+    expect(JSON.stringify(failed)).not.toContain("secret-token");
+    expect(mock.generate).not.toHaveBeenCalled();
+  });
+  it("rejects invented synthesis citations while retaining the actual SDK source", async () => {
+    mock.generate.mockResolvedValue({
+      response: {
+        inferenceSource: InferenceSource.IN_CLOUD,
+        text: () =>
+          JSON.stringify({
+            ...synthesisOutput,
+            hypotheses: [
+              {
+                statement: "The cause remains unknown.",
+                evidenceIds: ["invented"],
+              },
+            ],
+          }),
+      },
+    });
+    const result = await (await service()).synthesize(synthesisRequest());
+    expect(result.ok).toBe(false);
+    expect(result.trace.errorCode).toBe("invalid-output");
+    expect(result.trace.source).toBe("cloud");
+  });
+  it("keeps synthesis source unknown when the SDK does not report it", async () => {
+    mock.generate.mockResolvedValue({
+      response: { text: () => JSON.stringify(synthesisOutput) },
+    });
+    expect(
+      (await (await service()).synthesize(synthesisRequest())).trace.source,
+    ).toBe("unknown");
+  });
   it("uses ONLY_ON_DEVICE for private text and images", async () => {
     const instance = await service();
     await instance.initialize(true, () => {});
@@ -90,6 +190,23 @@ describe("routing with test doubles (not genuine inference)", () => {
       mock.generate.mock.calls[0]![0].contents[0].parts[2].inlineData.data,
     ).toBe("YWJj");
     expect(JSON.stringify(result.trace)).not.toContain("fictional-owner-123");
+  });
+  it("records a repair-passport task while retaining strict local privacy", async () => {
+    const instance = await service();
+    await instance.initialize(false, () => {});
+    const result = await instance.run({
+      policy: "local",
+      privacy: "private",
+      task: "repair-passport",
+      text: "Fictional private workshop note",
+    });
+    expect(result.ok).toBe(true);
+    expect(result.trace.task).toBe("repair-passport");
+    expect(result.trace.policy).toBe("local");
+    expect(JSON.stringify(result.trace)).not.toContain(
+      "Fictional private workshop note",
+    );
+    expect(mock.verify).not.toHaveBeenCalled();
   });
   it("fails closed without local initialization, without any provider call", async () => {
     const result = await (

@@ -5,6 +5,7 @@ import { deviceCategories, inspectionChecks } from "@/schemas/repair";
 export const symptomOptions = [
   "intermittent spacebar",
   "intermittent button",
+  "intermittent operation",
   "no response",
   "uneven audio",
   "unknown",

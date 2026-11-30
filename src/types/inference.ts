@@ -4,7 +4,11 @@ import type { RepairSummary } from "@/schemas/repair";
 export const policySchema = z.enum(["local", "hybrid", "cloud"]);
 export type InferencePolicy = z.infer<typeof policySchema>;
 export type PrivacyClassification = "private" | "approved-public";
-export type InferenceTask = "repair-summary" | "image-smoke-test";
+export type InferenceTask =
+  | "repair-summary"
+  | "image-smoke-test"
+  | "repair-passport"
+  | "evidence-synthesis";
 export type ActualSource = "on-device" | "cloud" | "unknown";
 export const errorCodeSchema = z.enum([
   "unsupported",
@@ -32,7 +36,12 @@ export const traceSchema = z
   .object({
     id: z.string().uuid(),
     startedAt: z.string().datetime(),
-    task: z.enum(["repair-summary", "image-smoke-test"]),
+    task: z.enum([
+      "repair-summary",
+      "image-smoke-test",
+      "repair-passport",
+      "evidence-synthesis",
+    ]),
     privacy: z.enum(["private", "approved-public"]),
     policy: policySchema,
     source: z.enum(["on-device", "cloud", "unknown"]),
