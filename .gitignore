@@ -10,6 +10,12 @@ coverage/
 .DS_Store
 playwright-report/
 test-results/
+artifacts/demo/
+__pycache__/
+*.pyc
 .agents/
 .codex/
 .aws/
+
+# Generated per-build service worker
+public/sw.js

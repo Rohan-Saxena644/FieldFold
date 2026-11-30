@@ -1,8 +1,18 @@
 "use client";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/layout/app-link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Activity, BookOpen, ShieldCheck, Wifi, WifiOff } from "lucide-react";
+import {
+  Activity,
+  BookOpen,
+  ShieldCheck,
+  Wifi,
+  WifiOff,
+  Plus,
+  Library,
+} from "lucide-react";
+
+import { WorkshopStatus } from "@/components/offline/workshop-status";
 
 export function BrandMark() {
   return (
@@ -25,7 +35,11 @@ export function BrandMark() {
 }
 const links = [
   { href: "/", label: "Overview", icon: BookOpen },
+  { href: "/repairs/new", label: "New repair", icon: Plus },
+  { href: "/repairs", label: "Repair library", icon: Library },
+  { href: "/evidence", label: "Historical evidence", icon: BookOpen },
   { href: "/lab", label: "Inference Lab", icon: Activity },
+  { href: "/observatory", label: "Privacy observatory", icon: ShieldCheck },
   { href: "/privacy", label: "Settings & privacy", icon: ShieldCheck },
 ];
 export function Shell({ children }: { children: React.ReactNode }) {
@@ -59,7 +73,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Link
               key={href}
               href={href}
-              aria-current={pathname === href ? "page" : undefined}
+              aria-current={
+                pathname === href ||
+                (href === "/repairs" && pathname === "/repairs/workspace")
+                  ? "page"
+                  : undefined
+              }
             >
               <Icon size={18} />
               {label}
@@ -80,7 +99,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </span>
         </div>
         <div className="sidebar-bottom mono">
-          <span className="version">FOUNDATION / 0.1</span>
+          <span className="version">WORKSHOP / 0.3</span>
           <span className="connection">
             {online === false ? <WifiOff size={14} /> : <Wifi size={14} />}{" "}
             {online === null
@@ -99,16 +118,25 @@ export function Shell({ children }: { children: React.ReactNode }) {
               ? "INFERENCE LAB"
               : pathname === "/privacy"
                 ? "PRIVACY"
-                : "OVERVIEW"}
+                : pathname === "/evidence"
+                  ? "HISTORICAL EVIDENCE"
+                  : pathname === "/observatory"
+                    ? "PRIVACY OBSERVATORY"
+                    : pathname.startsWith("/repairs")
+                      ? "REPAIR WORKSHOP"
+                      : "OVERVIEW"}
           </span>
           <span className="topbar-label">
             <ShieldCheck size={15} /> Private inputs stay on device
           </span>
         </header>
-        <main id="main">{children}</main>
+        <main id="main">
+          <WorkshopStatus />
+          {children}
+        </main>
         <footer>
           FieldFold <span>Give broken things a second life.</span>
-          <span className="mono">PHASE 1 · TECHNICAL FOUNDATION</span>
+          <span className="mono">PRIVATE REPAIR FIELD JOURNAL</span>
         </footer>
       </div>
     </div>
