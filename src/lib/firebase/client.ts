@@ -20,11 +20,23 @@ export function firebaseAI(cloudEligible: boolean): AI {
   const status = setupStatus();
   if (!status.firebase || !status.model)
     throw new InferenceError("configuration");
-  if (cloudEligible && !status.appCheck)
-    throw new InferenceError("app-check-missing");
   const runtime = (globalRuntime.__fieldfoldFirebase ??= {});
   const key = cloudEligible ? "cloudAI" : "localAI";
   if (runtime[key]) return runtime[key];
+  const app = configuredApp(cloudEligible);
+  runtime[key] = getAI(app, {
+    backend: new GoogleAIBackend(),
+    useLimitedUseAppCheckTokens: true,
+  });
+  return runtime[key];
+}
+function configuredApp(cloudEligible: boolean) {
+  if (typeof window === "undefined") throw new InferenceError("unsupported");
+  const status = setupStatus();
+  if (!status.firebase) throw new InferenceError("configuration");
+  if (cloudEligible && !status.appCheck)
+    throw new InferenceError("app-check-missing");
+  const runtime = (globalRuntime.__fieldfoldFirebase ??= {});
   // AI Logic captures its App Check dependency at creation. Separate named
   // app instances allow lazy cloud attestation without affecting local work.
   const name = cloudEligible ? "fieldfold-cloud" : "fieldfold-local";
@@ -46,11 +58,10 @@ export function firebaseAI(cloudEligible: boolean): AI {
       isTokenAutoRefreshEnabled: false,
     });
   }
-  runtime[key] = getAI(app, {
-    backend: new GoogleAIBackend(),
-    useLimitedUseAppCheckTokens: true,
-  });
-  return runtime[key];
+  return app;
+}
+export function firebaseCloudApp() {
+  return configuredApp(true);
 }
 export async function verifyAppCheck(): Promise<void> {
   const appCheck = globalRuntime.__fieldfoldFirebase?.appCheck;

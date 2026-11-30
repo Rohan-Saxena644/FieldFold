@@ -37,6 +37,16 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 describe("Firebase initialization with test doubles", () => {
+  it("initializes an attested cloud app for contributions without requiring a model or initializing AI", async () => {
+    mock.status.model = null;
+    const { firebaseCloudApp, verifyAppCheck } =
+      await import("@/lib/firebase/client");
+    expect(firebaseCloudApp().name).toBe("fieldfold-cloud");
+    await verifyAppCheck();
+    expect(mock.initCheck).toHaveBeenCalledOnce();
+    expect(mock.ai).not.toHaveBeenCalled();
+    expect(mock.token).toHaveBeenCalledOnce();
+  });
   it("reuses local AI without loading App Check", async () => {
     const { firebaseAI } = await import("@/lib/firebase/client");
     expect(firebaseAI(false)).toBe(firebaseAI(false));
