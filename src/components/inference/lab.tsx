@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/layout/app-link";
 import {
   Activity,
   Check,
@@ -31,7 +31,7 @@ import {
 } from "@/lib/privacy/payload";
 import { deviceCategories } from "@/schemas/repair";
 import {
-  clearLocalData,
+  clearLabData,
   readLocalState,
   savePolicy,
   saveTrace,
@@ -253,7 +253,7 @@ export function InferenceLab() {
     lock.current = true;
     setBusy("clearing");
     try {
-      await clearLocalData();
+      await clearLabData();
       setTraces([]);
       setResult(null);
       setPolicy("local");
@@ -263,7 +263,7 @@ export function InferenceLab() {
       setLocalImage(null);
       setCapability(initialCapability);
       setNotice(
-        "FieldFold preferences, traces and the current draft were cleared. Chrome manages its model files separately.",
+        "Lab preferences, traces and test input were cleared. Repair passports and photographs were kept. Chrome manages its model files separately.",
       );
     } catch {
       setNotice(
@@ -494,7 +494,7 @@ export function InferenceLab() {
             ) : (
               <>
                 <p className="muted">
-                  Private notes and any loaded image are excluded. Phase 1 uses
+                  Private notes and any loaded image are excluded. This lab uses
                   fixed choices so identifying free text cannot enter this
                   request.
                 </p>
@@ -724,7 +724,7 @@ export function InferenceLab() {
             </p>
           </div>
           <button className="text-button" disabled={disabled} onClick={clear}>
-            <Trash2 size={15} /> Clear local data
+            <Trash2 size={15} /> Clear lab data
           </button>
         </div>
         {traces.length === 0 ? (

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Shell } from "@/components/layout/shell";
 import "./globals.css";
 export const metadata: Metadata = {
@@ -7,8 +7,9 @@ export const metadata: Metadata = {
     template: "%s · FieldFold",
   },
   description:
-    "A private repair workbench. Validate genuine on-device and cloud inference, with an explicit privacy boundary.",
+    "Your private repair field journal. Capture observations, keep repair passports and continue offline.",
 };
+export const viewport: Viewport = { themeColor: "#184b3a" };
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {

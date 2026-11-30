@@ -10,5 +10,6 @@ export default defineConfig([
     "coverage/**",
     "next-env.d.ts",
     ".npm-cache/**",
+    "public/sw.js",
   ]),
 ]);

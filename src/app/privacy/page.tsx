@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/layout/app-link";
 import { Cloud, LockKeyhole, ShieldCheck } from "lucide-react";
 import { setupStatus } from "@/lib/firebase/config";
+import { RepairDataControls } from "@/components/repair/data-controls";
 export const metadata: Metadata = { title: "Settings & privacy" };
 export default function PrivacyPage() {
   const status = setupStatus();
@@ -22,10 +23,10 @@ export default function PrivacyPage() {
         <div>
           <h2>Private by design, explicit by choice.</h2>
           <p>
-            In this foundation edition, editable notes and photographs can only
-            enter a local inference request. Cloud-eligible tests use fixed,
-            allowlisted fields and require approval of the exact generation
-            request for every attempt.
+            Editable repair notes and photographs can only enter a local
+            inference request. Cloud-eligible tests use fixed, allowlisted
+            fields and require approval of the exact generation request for
+            every attempt.
           </p>
         </div>
       </section>
@@ -35,21 +36,23 @@ export default function PrivacyPage() {
           <h2>Stays on your device</h2>
           <ul>
             <li>
-              Editable notes and prepared photographs stay in memory. Reloading
-              clears them.
+              Repair passports, original photographs and capture drafts are
+              saved in this browser’s IndexedDB. Reloading restores saved work.
+              Lab test inputs remain memory-only.
             </li>
             <li>
               Local inference uses Firebase’s ONLY_ON_DEVICE policy. It never
               falls back to cloud.
             </li>
             <li>
-              IndexedDB stores the selected policy and up to 30 sanitized
-              execution traces. No prompts, photographs, model responses or raw
-              provider errors.
+              Lab telemetry stores only the policy and up to 30 sanitized
+              traces, never prompts or photographs. Saved repair passports can
+              contain private notes and user-approved AI drafts.
             </li>
             <li>
-              Export manual notes if you need to keep them. They are not a
-              repair passport yet.
+              Export important passports as JSON or readable text. This
+              browser’s records are not synced or encrypted by FieldFold;
+              clearing site data removes them.
             </li>
           </ul>
         </section>
@@ -62,8 +65,10 @@ export default function PrivacyPage() {
               fixed choices.
             </li>
             <li>
-              The exact generation request includes these fields and fixed
-              instructions. The lab shows both.
+              The lab shows these fields and fixed instructions. Historical
+              evidence comparison additionally includes selected bundled public
+              records, with their source and license. Each flow previews the
+              exact generation request before approval.
             </li>
             <li>
               Firebase adds model configuration, SDK metadata and authentication
@@ -175,24 +180,40 @@ export default function PrivacyPage() {
             </li>
           </ol>
           <p>
-            Offline application loading and durable repair drafts arrive in
-            Phase 2. In this phase, test offline local inference in an already
-            loaded tab after successful model setup.
+            After the production app reports its offline files are ready, repair
+            pages can reopen without connectivity. Gemini Nano additionally
+            needs its own successful model setup. Offline caching is disabled in
+            development.
           </p>
+        </section>
+        <section>
+          <h2>Inspect the boundary</h2>
+          <p>
+            The privacy observatory shows measured routing, source and timing
+            for saved inference attempts across the app. Optional community
+            contributions, when configured, require a separate review of fixed
+            choices; no private repair record is uploaded. Contributions are
+            disabled by default and have no background upload queue.
+          </p>
+          <Link href="/observatory" className="button secondary">
+            Open privacy observatory
+          </Link>
         </section>
         <section>
           <h2>Your local records</h2>
           <p>
-            The Inference Lab’s Clear local data control deletes FieldFold
-            policy preferences, sanitized history and the current draft. It does
-            not delete browser-managed models or Firebase’s App Check debug
-            token. Use your browser’s site-data settings for the latter.
+            The Inference Lab’s Clear lab data control deletes only lab
+            preferences, traces and test input. It keeps repair passports and
+            photographs. It does not delete browser-managed models or Firebase’s
+            App Check debug token. Use your browser’s site-data settings for the
+            latter.
           </p>
           <Link href="/lab" className="button secondary">
             Open Inference Lab
           </Link>
         </section>
       </section>
+      <RepairDataControls />
     </>
   );
 }

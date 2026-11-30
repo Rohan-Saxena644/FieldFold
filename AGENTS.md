@@ -2,7 +2,7 @@
 
 FieldFold: “Give broken things a second life.” Private by default; intelligent offline; more knowledgeable when connected. Web/desktop Chrome repair intelligence for #BuildHybridAI 2026.
 
-- Execute only the explicitly authorized phase. Phase 1 is the current scope; do not start Phase 2 without permission. Read docs/PROJECT_STATUS.md to resume.
+- Phases 3, 4 and 5 are explicitly authorized as of 2026-11-30. Prioritize a working hackathon release, genuine demo evidence and submission preparation. No paid resources, browser/model installations, account submissions or pushes without the required user authorization. Read docs/PROJECT_STATUS.md to resume.
 - Work only in this project. Use npm and maintain package-lock.json. No system/browser installs, model downloads, paid resources, deployment, or browser configuration changes without authorization.
 - Keep architecture small: Next.js App Router, strict TypeScript, Tailwind, Firebase AI Logic, Zod, Dexie. No extra backend, duplicate AI SDK, authentication system, or speculative infrastructure.
 - All inference goes through src/lib/ai. Verify installed Firebase types and official docs. ONLY_ON_DEVICE for private text/images; no silent cloud fallback. PREFER_ON_DEVICE only for explicitly approved cloud-safe requests. ONLY_IN_CLOUD for approved synthesis.

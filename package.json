@@ -1,6 +1,6 @@
 {
   "name": "fieldfold",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "private": true,
   "license": "Apache-2.0",
   "engines": {
@@ -14,7 +14,11 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "postbuild": "node scripts/build-offline.mjs",
+    "verify:evidence": "node scripts/verify-evidence.mjs",
+    "test:browser": "python3 scripts/browser-smoke.py",
+    "demo:record": "python3 scripts/record-demo.py"
   },
   "dependencies": {
     "dexie": "^4.0.11",

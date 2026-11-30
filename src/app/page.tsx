@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink as Link } from "@/components/layout/app-link";
 import {
   Cpu,
   Cloud,
@@ -18,7 +18,7 @@ export default function Overview() {
           <p className="eyebrow">A SECOND LIFE STARTS WITH A CLOSER LOOK</p>
           <h1>Your repair workbench.</h1>
         </div>
-        <span className="pill">Foundation edition</span>
+        <span className="pill">Workshop edition</span>
       </div>
       <section className="hero">
         <div className="hero-copy">
@@ -29,12 +29,12 @@ export default function Overview() {
             mean finished.
           </h2>
           <p>
-            Repair knowledge deserves to last. FieldFold is building a private
-            field journal for the observations that give everyday devices
-            another chance.
+            Repair knowledge deserves to last. FieldFold is a private field
+            journal for the observations that give everyday devices another
+            chance.
           </p>
-          <Link className="button light" href="/lab">
-            <Microscope size={18} /> Open Inference Lab
+          <Link className="button light" href="/repairs/new">
+            <NotebookPen size={18} /> Start a repair
           </Link>
           <div className="hero-footnote">
             <LockKeyhole size={15} /> Your notes. Your device. Your decision to
@@ -139,9 +139,12 @@ export default function Overview() {
             <span className="mono small">ONLY IN CLOUD</span>
             <h3>Connected with intent.</h3>
             <p>
-              Review the exact request before cloud processing. Historical
-              repair evidence arrives in a later phase.
+              Review selected public repair reports alongside fixed choices
+              about a symptom, then approve the exact cloud request.
             </p>
+            <Link href="/evidence" className="text-link">
+              Explore historical evidence
+            </Link>
           </article>
         </div>
       </section>
@@ -155,7 +158,7 @@ export default function Overview() {
             <p>
               {setup.firebase && setup.appCheck && setup.model
                 ? "Client configuration is present. Verify device readiness and actual inference in the lab."
-                : "Firebase setup is required. The lab is available now to inspect the boundary and check browser support."}
+                : "Repair records work now without AI. Configure Firebase when you want to try the optional inference tools."}
             </p>
             <Link href="/privacy" className="text-link">
               View setup & privacy
@@ -164,11 +167,14 @@ export default function Overview() {
         </section>
         <section className="coming-next">
           <NotebookPen size={22} />
-          <h3>The repair journal is next.</h3>
+          <h3>Pick up where you left off.</h3>
           <p>
-            Capture, passports, timelines and an offline archive are planned for
-            Phase 2. This edition validates the AI foundation.
+            Keep observations, photographs, attempts and outcomes together. Your
+            local library is ready whenever the next repair is.
           </p>
+          <Link href="/repairs" className="text-link">
+            Open repair library
+          </Link>
         </section>
       </div>
     </>
