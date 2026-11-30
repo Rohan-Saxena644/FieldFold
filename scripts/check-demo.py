@@ -29,14 +29,14 @@ try:
     b.start_browser()
     b.call("WebDriver:Navigate", {"url": "http://127.0.0.1:3003/review.html"})
     b.wait("document.querySelector('video').readyState>=2", 20)
-    for seconds in [2, 73, 120]:
+    for seconds in [2, 60, 100, 110]:
         b.js(f"const v=document.querySelector('video'); window.frameReady=false; v.onseeked=()=>window.frameReady=true; v.currentTime={seconds};")
         b.wait("window.frameReady&&document.querySelector('video').readyState>=2", 20)
         encoded = b.js("const c=document.querySelector('canvas');c.getContext('2d').drawImage(document.querySelector('video'),0,0);return c.toDataURL('image/png').split(',')[1];")
         (OUT / f"video-frame-{seconds}.png").write_bytes(base64.b64decode(encoded))
         print("Decoded frame at", seconds, "seconds", flush=True)
     data = json.loads((OUT / "video-validation.json").read_text())
-    data["decodedFramesSeconds"] = [2, 73, 120]
+    data["decodedFramesSeconds"] = [2, 60, 100, 110]
     (OUT / "video-validation.json").write_text(json.dumps(data, indent=2) + "\n")
 finally:
     try:

@@ -1,29 +1,19 @@
-# FieldFold demo: target 2 minutes 50 seconds
+# Final silent demo
 
-This is a recording script, not a generated or recorded video. Capture the functioning app and your actual provider results. Use your own non-identifying demo device or mark sample input as a demonstration. Keep credentials, debug-token consoles, owner details and serial numbers out of the recording. No simulated AI outputs or invented timing numbers.
+The finished recording is `artifacts/demo/fieldfold-demo.webm`. It is two minutes long, uses burned-in English captions, and has no audio track. It was captured from the production build in an isolated Firefox profile.
 
-Before recording: configure Firebase and Chrome using `SETUP.md`; initialize the permitted local model ahead of time; verify one local, cloud and hybrid attempt. Prepare a saved demo passport, a local photo without identifying details, and selected public historical records. Use a clean browser window. The offline shell needs the production app; localhost debug App Check needs the separate development origin described in `RELEASE.md`.
+| Time      | Screen                                             | Caption focus                                                                                       |
+| --------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| 0:00–0:14 | Overview and new repair                            | A sample repair starts with a device, reported symptoms and unknowns.                               |
+| 0:14–0:27 | Local draft and recovery                           | Notes save in the browser and return after refresh.                                                 |
+| 0:27–0:56 | Passport, observation, attempt, outcome and export | Reported details, observations, attempts and user-reported outcomes stay distinct.                  |
+| 0:56–1:10 | Portable export and repair library                 | A JSON copy excludes private notes by default; the local library keeps the passport.                |
+| 1:10–1:26 | Historical evidence                                | On-device search shows attributed reports and source details.                                       |
+| 1:26–1:34 | Exact request review                               | The reviewed cloud request contains fixed choices and selected public records.                      |
+| 1:34–1:44 | Firebase AI result                                 | A real, approved cloud comparison returns an unverified hypothesis, unknowns and safe observations. |
+| 1:44–1:52 | Privacy observatory                                | The trace reports the SDK source and measured duration.                                             |
+| 1:52–2:00 | Close                                              | Private by default. Useful offline. More knowledgeable when connected.                              |
 
-| Time      | Show                                                                                    | Suggested narration                                                                                                                                                                                                                                                                           |
-| --------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0:00–0:15 | Overview, then New repair                                                               | “A repair often starts with a photo and a few uncertain notes. FieldFold keeps that evidence together, even without connectivity. Give broken things a second life.”                                                                                                                          |
-| 0:15–0:40 | Enter a short device name and symptom; attach a safe photo; create the passport         | “The journal saves on this device. Reported symptoms, direct observations and hypotheses have different labels. There’s no account required to keep working.”                                                                                                                                 |
-| 0:40–1:05 | Run actual local AI on the saved record; show the returned draft and actual source      | “Private notes and photos use Firebase AI Logic’s local-only policy. There is no silent cloud fallback. This result is a draft to review, not a diagnosis.” Only say the local run succeeded if the actual result proves it.                                                                  |
-| 1:05–1:20 | Reload a saved record after disconnecting the origin; show the retained record          | “The installed application shell and saved repair record remain available. Model availability is a separate check.” Do not use the word offline unless the recording actually demonstrates it.                                                                                                |
-| 1:20–1:50 | Historical evidence; choose category/symptom, select source reports, open exact payload | “When I choose to connect, FieldFold searches a small, attributed repair dataset locally. Only these fixed choices and selected public reports enter the reviewed cloud request. My private journal is excluded.”                                                                             |
-| 1:50–2:10 | Approve and run actual cloud comparison; inspect a resolved citation                    | “The cloud can compare these reports, but every hypothesis stays uncertain. References must resolve to selected evidence, and suggested observations stay within a fixed safe vocabulary.” If waiting is edited out, visibly label the cut.                                                   |
-| 2:10–2:30 | Inference Lab hybrid result and observatory                                             | “The lab also exercises Firebase’s prefer-on-device policy for an explicitly approved public request. The observatory records the source the SDK actually reported and measured time, including failures and unknown sources.” Do not claim fallback unless the trace actually reports cloud. |
-| 2:30–2:50 | Reported outcome, export, return to clean overview                                      | “The outcome belongs to the person doing the repair. A portable record preserves what was learned. Private by default, useful offline, and more knowledgeable when connected.”                                                                                                                |
+The recording's successful comparison reported SDK source `cloud` and 3,154 ms inference time. It used a registered local App Check debug token in Firefox. It does not demonstrate Chrome Nano, hybrid fallback or production-domain reCAPTCHA attestation. AI statements remain unverified and cite only the selected public reports.
 
-If an actual AI route cannot be made to work, show the graceful failure honestly and describe the limitation in the submission. Do not substitute screenshots of test doubles. A cloud-only demo does not prove the local/hybrid behavior the contest is looking for.
-
-Record in English or add accurate English subtitles; review the captions for names such as FieldFold, Firebase and Gemini Nano. Export a normal video file, upload to **public YouTube**, and verify playback while signed out. Aim below 2:55 to leave room for an opening/closing frame. Add repository and app links to the description and acknowledge the Open Repair Alliance/The Restart Project dataset and its CC BY-SA 4.0 license.
-
-## Evidence to retain alongside the recording
-
-- The actual exported observatory traces, with source and measured durations; these are local application records, not independently verified benchmark results.
-- The selected public evidence IDs and approved request snapshot in the comparison export.
-- The application commit and hosted URL used in the recording.
-- A short note of Chrome version, platform and which local text/image, cloud and hybrid paths were actually exercised.
-
-Do not upload raw personal repair records or photographs to the repository for the sake of a demo.
+Upload the WebM to public YouTube. `artifacts/demo/fieldfold-demo.srt` is the subtitle sidecar and `youtube-description.txt` is ready to paste. Generated video assets are ignored by Git.

@@ -72,6 +72,7 @@ const outputSchema = Schema.object({
 const synthesisOutputSchema = Schema.object({
   properties: {
     hypotheses: Schema.array({
+      maxItems: 3,
       items: Schema.object({
         properties: {
           statement: Schema.enumString({ enum: [...hypothesisOptions] }),
@@ -80,9 +81,11 @@ const synthesisOutputSchema = Schema.object({
       }),
     }),
     unknowns: Schema.array({
+      maxItems: 5,
       items: Schema.enumString({ enum: [...unknownOptions] }),
     }),
     suggestedChecks: Schema.array({
+      maxItems: 6,
       items: Schema.enumString({ enum: [...inspectionChecks] }),
     }),
   },

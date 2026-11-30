@@ -8,9 +8,9 @@ Platform: **Web / Chrome**
 
 Repository: https://github.com/Rohan-Saxena644/FieldFold — confirm public access after pushing.
 
-Hosted app: **[add the tested deployment URL]**
+Hosted app: **[add URL after deployment and production-domain App Check setup]**
 
-Public YouTube demonstration: **[add the public video URL]**
+Public YouTube demonstration: **[add URL after uploading `artifacts/demo/fieldfold-demo.webm`]**
 
 ## Inspiration
 
@@ -38,11 +38,7 @@ Offline behavior also requires more than a cached homepage. The service worker c
 
 ## Validation and limitations
 
-The implementation has automated checks for privacy, citation validation, data persistence, exports and offline routing. An isolated Firefox run exercised the actual browser journal, service-worker installation and cold reopening after the origin server stopped. Exact counts and runtime evidence are in `docs/PROJECT_STATUS.md`.
-
-**Complete this paragraph after recording:** On [date], we verified [actual Chrome version/platform] with [successful local text/image, cloud and hybrid routes]. The SDK reported [actual sources], and the demo shows those runs. Any unsuccessful or untested routes: [state them].
-
-Do not submit that paragraph with placeholders or claim those runs happened before you perform them. This coding session did not have Firebase credentials or a configured Chrome/Nano environment. Optional Firestore contributions remain disabled and are not part of the demonstrated release. There are no claimed users, success-rate improvements or fabricated community repairs.
+The production build and 13 isolated Firefox browser checks passed. On 1 December 2026, one approved Firebase AI Logic comparison succeeded in the local production build in Firefox. The SDK reported `cloud`; measured inference time was 3,154 ms, and the returned structured result passed application validation. App Check used a registered local debug token. Production-domain reCAPTCHA attestation, Chrome Nano text/image inference, hybrid fallback, and Firestore rules execution/deployment were not verified. Optional contributions remain disabled. No users, repair success rates, or community activity are claimed.
 
 ## What comes next
 
@@ -50,9 +46,9 @@ Expand the evidence collection with explicit provenance and review, test the rep
 
 ## Testing instructions
 
-Open the hosted URL without an account. Create a clearly labeled demo repair, refresh, add an observation and save an outcome. Search the historical collection from the navigation. Wait for the production app’s offline-ready status before testing an offline reopen. Each browser/origin has its own local library.
+Open the hosted URL without an account. Create an example repair, refresh, add an observation and save an outcome. Search the historical collection. Each browser/origin has its own local library. Cloud comparison requires an exact request review and one-attempt approval.
 
-AI capabilities need supported Chrome, the model and the configured Firebase/App Check environment. Use Check readiness before explicit model initialization. Private inputs stay local even when local inference fails. Every cloud request requires review and approval. Local setup instructions are in `docs/SETUP.md`; source and privacy details are in `docs/PHASE_3_VERIFICATION.md`.
+The demo records the verified Firefox cloud comparison. On-device inference and hybrid fallback need a supported Chrome/Nano environment and remain unverified. Before hosting with cloud AI enabled, configure App Check for the deployed domain; the local debug token is for development only and must not be deployed or committed. Local setup instructions are in `docs/SETUP.md`; source and privacy details are in `docs/PHASE_3_VERIFICATION.md`.
 
 ## Disclosure to complete
 

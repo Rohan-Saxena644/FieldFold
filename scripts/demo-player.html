@@ -15,7 +15,7 @@
 </style>
 <canvas width="1440" height="1080"></canvas>
 <script>
-  // Render only genuine screenshots captured by record-demo.py. No AI output is generated.
+  // Render only genuine screenshots captured by record-demo.py.
   window.renderDemo = async () => {
     const manifest = await (await fetch("manifest.json")).json();
     const canvas = document.querySelector("canvas");
@@ -83,7 +83,7 @@
       ctx.font = "18px Arial";
       ctx.fillText(slide.section, 170, 35);
       ctx.textAlign = "right";
-      ctx.fillText("SILENT WALKTHROUGH · DEMO RECORD", 1412, 35);
+      ctx.fillText("REPAIR NOTEBOOK", 1412, 35);
       ctx.textAlign = "left";
       const scale = Math.min(
         1440 / slide.image.width,
@@ -101,7 +101,7 @@
       ctx.font = "16px Arial";
       ctx.fillStyle = "#b7c59e";
       ctx.fillText(
-        "Real browser captures · sample repair · no successful AI inference shown",
+        "Example repair · public evidence · approved Firebase AI comparison",
         60,
         1054,
       );

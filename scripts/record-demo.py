@@ -1,7 +1,7 @@
 """Create a silent, captioned WebM walkthrough from real browser captures.
 
-Requires an existing production build and installed Firefox; installs nothing.
-The sample record is isolated. No cloud request or model download is made.
+Uses the configured local development app and an isolated Firefox profile.
+The cloud comparison is approved through the app and must succeed to record.
 """
 import importlib.util
 import json
@@ -21,6 +21,8 @@ spec = importlib.util.spec_from_file_location("browser_smoke", ROOT / "scripts/b
 b = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(b)
 b.OUT = OUT
+b.origin = "http://localhost:3001"
+b.profile = "/tmp/fieldfold-appcheck-profile"
 slides = []
 
 
@@ -61,23 +63,31 @@ try:
     probe = socket.socket()
     probe.bind(("127.0.0.1", 2828))
     probe.close()
-    b.server = subprocess.Popen(["node", "node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", "3002"], cwd=ROOT, stdout=open(OUT / "server.log", "w"), stderr=subprocess.STDOUT)
+    b.server = subprocess.Popen(["node", "node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", "3001"], cwd=ROOT, stdout=open(OUT / "server.log", "w"), stderr=subprocess.STDOUT)
     for _ in range(60):
         try:
             urllib.request.urlopen(b.origin, timeout=1).close()
             break
         except OSError:
             if b.server.poll() is not None:
-                raise RuntimeError("Demo server could not start")
+                raise RuntimeError("Production demo server could not start")
             time.sleep(0.2)
     b.start_browser()
     b.call("WebDriver:SetWindowRect", {"width": 1440, "height": 920})
-    b.navigate("/")
+    b.navigate("/privacy")
     b.wait("navigator.serviceWorker.controller", 30)
-    capture("01 / Meet FieldFold", "Give broken things a second life. A private repair journal that works without AI.", 8)
+    b.fill("#delete-repairs", "DELETE")
+    b.click("Delete local repair records")
+    b.wait("document.body.innerText.includes('Repair records and photographs deleted from this browser.')")
+    b.navigate("/observatory")
+    b.wait("[...document.querySelectorAll('button')].some(b=>b.textContent.includes('Clear inference history')&&!b.disabled)")
+    b.js("window.confirm=()=>true; [...document.querySelectorAll('button')].find(b=>b.textContent.includes('Clear inference history')).click()")
+    b.wait("document.body.innerText.includes('No saved attempts in this view')")
+    b.navigate("/")
+    capture("01 / FieldFold", "A private repair notebook that connects reported symptoms, observations, attempts, and outcomes.", 8)
     b.navigate("/repairs/new")
     b.wait("document.querySelector('#repair-title')&&!document.querySelector('#repair-title').matches(':disabled')")
-    capture("02 / Start a repair", "Begin with a device and what you noticed. This walkthrough uses a sample repair.", 6)
+    capture("02 / Start a repair", "A sample repair starts with device details, reported symptoms, and unknowns.", 6)
     b.fill("#repair-title", "Demo keyboard — intermittent spacebar")
     b.fill("#repair-category", "keyboard")
     b.fill("#repair-symptoms", "Demo observation: the spacebar sometimes misses a press. Other keys respond normally.")
@@ -95,17 +105,17 @@ try:
     b.fill("#new-observation", "Demo observation: no visible damage on the outside of the keyboard.")
     b.click("Add observation")
     b.wait("document.querySelector('.observation-row')")
-    capture("06 / Separate evidence from guesses", "Record what you observed. Reported symptoms and hypotheses have different labels.", 7, ".observation-row")
+    capture("06 / Separate evidence from guesses", "Reported symptoms and direct observations stay distinct.", 7, ".observation-row")
     b.fill("#attempt-action", "Demo check: compared the response of the external keys using normal controls.")
     b.fill("#attempt-result", "Demo result: the intermittent behavior remains. No repair was attempted.")
     b.click("Record attempt")
     b.wait("document.querySelector('#attempt-action').value===''")
-    capture("07 / Record attempts", "Keep a record of what was checked and what happened. A saved attempt is not repair advice.", 8, "#attempt-action")
+    capture("07 / Record attempts", "Each attempt preserves its action and reported result.", 8, "#attempt-action")
     b.fill("#repair-outcome", "unrepaired")
     b.fill("#outcome-notes", "Demo outcome: unresolved. More observation is needed before deciding what to do next.")
     b.click("Save outcome")
     b.wait("document.body.innerText.includes('Saved on this device.')")
-    capture("08 / Be honest about outcomes", "Mark this sample repair as unresolved. The outcome is user-reported, not an AI verdict.", 7, "#repair-outcome")
+    capture("08 / Report the outcome", "This example remains unresolved; its outcome is user-reported.", 7, "#repair-outcome")
     b.js("""window.__demoExport=null;
       const oldURL=URL.createObjectURL.bind(URL);
       URL.createObjectURL=blob=>{if(blob.type==='application/json') blob.text().then(text=>window.__demoExport=text); return oldURL(blob);};
@@ -116,7 +126,7 @@ try:
     export = json.loads(b.js("return window.__demoExport;"))
     assert export["passport"]["details"]["privateNotes"] == ""
     (OUT / "sample-passport-export.json").write_text(json.dumps(export, indent=2) + "\n")
-    capture("09 / Keep your own copy", "Export a portable record. Private notes and photos are excluded unless you choose to include them.", 8, ".export-buttons")
+    capture("09 / Portable export", "A portable JSON copy preserves the passport while excluding private notes by default.", 8, ".export-buttons")
     b.navigate("/repairs")
     b.wait("document.body.innerText.includes('Demo keyboard')")
     capture("10 / Return to unfinished work", "The local repair library helps you find the record and continue later.", 6)
@@ -124,39 +134,37 @@ try:
     b.fill("select", "keyboard")
     b.fill(".public-fields label:nth-of-type(2) select", "intermittent operation")
     b.wait("document.querySelector('.evidence-card')?.id==='restart_9379'")
-    capture("11 / Learn from public reports", "Search 15 real, attributed historical repair reports. Matching runs on this device.", 8, ".public-fields")
-    capture("12 / Inspect the evidence", "Each result shows its original record ID and reported outcome. Similarity is not a diagnosis.", 8, ".evidence-card")
+    capture("11 / Historical reports", "On-device search ranks 15 attributed reports for the selected category and symptom.", 8, ".public-fields")
+    capture("12 / Inspect the evidence", "Each report retains its source ID and reported outcome; rank is not probability.", 8, ".evidence-card")
     b.js("document.querySelector('.evidence-card input').click();")
     b.wait("document.querySelector('.approval input')")
-    capture("13 / Choose what may leave", "Optional cloud comparison requires review and approval. Only fixed choices and selected public records are included.", 9, ".approval")
-    b.navigate("/lab")
-    b.click("Check readiness")
-    b.wait("document.querySelector('.state-tag')?.textContent==='unsupported'")
-    capture("14 / Keep failure honest", "Local AI is unavailable in this Firefox session. The manual workflow still works; no AI result is simulated.", 8, ".readiness")
+    capture("13 / Review the request", "The request preview contains fixed choices and selected public reports, not private notes or photos.", 8, ".payload-preview")
+    b.js("document.querySelector('.approval input').click();")
+    b.wait("[...document.querySelectorAll('button')].some(b=>b.textContent.includes('Compare selected evidence')&&!b.disabled)")
+    b.click("Compare selected evidence")
+    b.wait("document.querySelector('.structured-result')", 120)
+    result = b.js("return document.querySelector('.structured-result').innerText")
+    if "Unverified hypotheses" not in result:
+        raise RuntimeError("Firebase AI comparison did not return a validated result")
+    inference = b.js("return document.querySelector('.structured-result p.mono').innerText")
+    capture("14 / Firebase AI comparison", "Firebase AI Logic returns unverified hypotheses, known unknowns, and cautious external observations.", 10, ".structured-result")
+    (OUT / "ai-runtime-evidence.txt").write_text(inference + "\nSuccessful structured comparison; output validated by the app.\n")
     b.navigate("/observatory")
     b.wait("[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Refresh')?.disabled===false")
-    capture("15 / Understand the privacy boundary", "The observatory explains what stays local and what needs permission. Actual inference attempts appear only after a real run.", 9)
-    b.stop(b.server)
-    b.call("WebDriver:DeleteSession")
-    b.sock.close()
-    b.stop(b.browser)
-    b.start_browser()
-    b.call("WebDriver:SetWindowRect", {"width": 1440, "height": 920})
-    b.navigate(workspace)
-    b.wait("document.querySelector('#repair-title')?.value==='Demo keyboard — intermittent spacebar'")
-    capture("16 / Reopen without the origin server", "The app server is now stopped. A fresh browser session still opens the saved passport and cached app.", 9)
-    b.navigate("/evidence")
-    b.fill("select", "keyboard")
-    b.wait("document.querySelectorAll('.evidence-card').length===5")
-    capture("17 / Useful offline", "Historical search still works with the app server stopped. AI model readiness is a separate requirement.", 7, ".evidence-card")
+    capture("15 / Privacy observatory", "The saved trace shows the SDK source and measured duration, without prompts or provider messages.", 8, "#saved-inference-attempts")
     b.navigate("/")
-    capture("18 / FieldFold", "Private by default. Useful offline. More knowledgeable when connected. Give broken things a second life.", 8)
+    capture("16 / Give broken things a second life", "Private by default. Useful offline. More knowledgeable when connected.", 8)
     manifest = {"title": "FieldFold — silent workflow demonstration", "slides": slides,
-      "capture": "Real Firefox browser captures in an isolated profile. Sample repair, not a real-world repair claim.",
-      "ai": "No successful local or cloud inference shown. No provider calls made.",
-      "offline": "Origin server stopped before a fresh browser session; network-wide offline mode was not changed.",
+      "capture": "Real Firefox browser captures in an isolated profile. The repair record is a clearly labeled example.",
+      "ai": "One user-approved Firebase AI Logic cloud request returned a validated structured comparison.",
+      "aiTrace": inference,
       "attribution": "Historical records: Open Repair Alliance / The Restart Project, CC BY-SA 4.0."}
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    (OUT / "youtube-description.txt").write_text(
+        "FieldFold — Give broken things a second life.\n\n"
+        "A silent walkthrough of a private repair notebook: local repair records, a portable export, attributed historical evidence, and a user-approved Firebase AI comparison. The repair shown is an example. AI hypotheses are unverified and citations refer to the selected public reports.\n\n"
+        "Historical evidence: Open Repair Alliance / The Restart Project, CC BY-SA 4.0.\n"
+    )
     lines, elapsed = [], 0
     for index, slide in enumerate(slides, 1):
         lines.append(f"{index}\n{srt_time(elapsed)} --> {srt_time(elapsed + slide['seconds'])}\n{slide['caption']}\n")

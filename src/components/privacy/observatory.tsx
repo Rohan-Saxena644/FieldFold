@@ -147,7 +147,7 @@ export function Observatory() {
       <section className="panel evidence-panel">
         <div className="panel-header">
           <div>
-            <h2>Saved inference attempts</h2>
+            <h2 id="saved-inference-attempts">Saved inference attempts</h2>
             <p className="small muted">
               Last 30 across repair AI, the lab and evidence comparison in this
               browser. No prompts, identifiers, photographs, outputs or provider

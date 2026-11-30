@@ -1,6 +1,6 @@
 # FieldFold: release and hackathon handoff
 
-Updated 2026-11-30. Phases 3–5 are authorized. Code and release preparation are available; no Git push, hosting deployment, YouTube upload or Devpost submission has been performed. A local env template exists, but required Firebase/App Check values are blank. Finish genuine AI validation on the configured Chrome machine before making runtime claims.
+Updated 2026-12-01. Phases 3–5 are implemented. Earlier code was pushed from the user's terminal. A real cloud comparison succeeded in the local production build. No hosting deployment, YouTube upload or Devpost submission has been performed.
 
 ## Deadline and destinations
 
@@ -10,18 +10,17 @@ Official deadline: **30 November 2026 at 14:00 PST = 22:00 UTC = 1 December at 0
 | ----------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | Source      | [Rohan-Saxena644/FieldFold](https://github.com/Rohan-Saxena644/FieldFold) | Existing `origin`. Review, commit, push from your terminal and confirm the repository is public.                                         |
 | Hosted app  | [Vercel import](https://vercel.com/new)                                   | Import the GitHub repository, use Next.js and the included `vercel.json`. Follow the setup below.                                        |
-| Video       | [YouTube Studio](https://studio.youtube.com/)                             | Upload genuine application footage, at most 3 minutes, with English narration/subtitles. Set visibility to **Public**.                   |
+| Video       | [YouTube Studio](https://studio.youtube.com/)                             | Upload `artifacts/demo/fieldfold-demo.webm` (2 minutes, silent, English captions). Set visibility to **Public**.                         |
 | Submission  | [#BuildHybridAI Devpost](https://firebasehybridaihackathon.devpost.com/)  | Enter the Web/Chrome category, repository, public YouTube video, description and testing instructions. Complete the final submit action. |
 
 The [official rules](https://firebasehybridaihackathon.devpost.com/rules) require a public open-source repository with functional source and instructions, actual Firebase AI Logic use, an English description, and a public YouTube demonstration no longer than three minutes. Provide working testing access; hosting is strongly encouraged. Disclose pre-existing work and what changed during the contest. Do not include secrets or personal information. Keep judging access available through the judging period. Read the rules yourself for eligibility and submission terms; the account owner makes those declarations.
 
 ## Fastest useful order
 
-1. **Prove the AI path now.** Follow `SETUP.md` on your Chrome machine. Record one successful private local run, one approved public cloud run and, if possible, one genuine hybrid run. Export the observatory traces. If something fails, keep the actual error and prioritize fixing configuration over adding features.
-2. **Commit and push the reviewed implementation.** Source work is currently uncommitted and includes existing Phase 2 changes. Run the commands below; verify the remote branch and public repository.
-3. **Deploy the manual/offline app and configured cloud path.** Leave optional Firestore contributions disabled. Verify public access and production App Check, then record the hosted URL. A localhost Chrome recording can demonstrate local AI while the hosted app gives judges the manual workflow; state this distinction.
-4. **Record a 2:40–2:55 demo.** Use `DEMO_SCRIPT.md`. Show the real product, the private-to-public boundary and real source/timing values. Do not use test-double results or claim performance improvements without measured comparisons.
-5. **Upload and submit with a buffer.** Paste the adapted `SUBMISSION.md` text, replace outstanding placeholders, watch the public video from a signed-out browser, and verify the final Devpost entry is submitted rather than merely saved as a draft.
+1. **Commit the final verified changes.** The live cloud comparison and final recording are complete; Chrome Nano and hybrid fallback are unverified. Keep the local debug token out of Git.
+2. **Deploy and configure production App Check.** Leave optional Firestore contributions disabled. Register the deployed hostname and use production App Check attestation; local debug-token validation does not verify a hosted domain. Confirm public access and save the app URL.
+3. **Upload the video.** Publish `artifacts/demo/fieldfold-demo.webm` to YouTube. Check playback while signed out and copy the URL.
+4. **Submit.** Paste `SUBMISSION.md`, replace the hosted-app and video links, complete originality/disclosure fields, and confirm the Devpost entry is submitted.
 
 ## Source handoff
 
@@ -56,7 +55,7 @@ Vercel is the prepared path because this is a standard Next.js app. The included
 
 In Vercel’s import flow, select this repository and a permitted no-cost account/plan; do not accept a paid upgrade. Configure the public client variables from `.env.example` for the Production environment. The browser receives `NEXT_PUBLIC_*` values by design; server keys and debug tokens do not belong there. Keep `NEXT_PUBLIC_APPCHECK_DEBUG=false` and `NEXT_PUBLIC_COMMUNITY_CONTRIBUTIONS=false`. Rebuild after changing environment values. [Environment variable behavior](https://vercel.com/docs/environment-variables).
 
-For the final hosting domain, register the appropriate production reCAPTCHA Enterprise/App Check configuration and API restrictions in the Firebase project. Keep AI Logic enforcement on. Do not weaken enforcement to make a demo work. The development debug provider works only on localhost in development; production ignores that opt-in. Localhost cloud recording with a registered debug token should use `npm run dev -- --port 3001`, while production offline-shell recording uses `npm run start` on port 3000. These origins have separate local repair libraries.
+For the final hosting domain, register the appropriate production reCAPTCHA Enterprise/App Check configuration and API restrictions in the Firebase project. Keep AI Logic enforcement on. Do not weaken enforcement to make a demo work. A debug token is only for local loopback testing; the local recording used the production build on port 3001 with the registered token. Set `NEXT_PUBLIC_APPCHECK_DEBUG=false` for hosting and configure real production-domain attestation before enabling hosted cloud requests.
 
 After deployment:
 
@@ -73,8 +72,8 @@ Chrome model availability, hardware requirements and permitted production-origin
 
 Automated code checks, real-source verification, HTTP responses and isolated Firefox manual/offline smoke checks are recorded in `PROJECT_STATUS.md`. Browser screenshots and the smoke report are generated under ignored `test-results/phase4/`. They contain explicitly labeled synthetic test fixtures and are QA artifacts, not genuine repair activity or AI evaluations.
 
-Not yet evidenced in this session: actual Nano text/image inference, cloud synthesis, hybrid fallback, production App Check acceptance, Firestore emulator/deployment, Chrome installation/offline acceptance, public deployment, video upload or final submission. Do not turn a checked unit test into any of those claims.
+Not yet evidenced in this session: actual Nano text/image inference, hybrid fallback, production-domain reCAPTCHA attestation, Firestore emulator/deployment, Chrome model availability, public deployment, video upload or final submission. Cloud synthesis was successfully exercised in the local production build using the registered App Check debug token.
 
 ## Generated silent walkthrough
 
-`artifacts/demo/fieldfold-demo.webm` is a local 2:16 silent walkthrough with burned-in English captions; `fieldfold-demo.srt` is also available. It uses genuine browser captures of a labeled sample repair. No successful AI run is shown, so do not describe it as proof of local/cloud/hybrid inference. YouTube accepts WebM ([supported formats](https://support.google.com/youtube/troubleshooter/2888402)). Use the provided `youtube-description.txt` to preserve attribution and scope. The video is ignored by Git and must be uploaded separately. README contains the requested single complete commit/push command.
+`artifacts/demo/fieldfold-demo.webm` is a local 2:00 silent walkthrough with burned-in English captions; `fieldfold-demo.srt` is also available. It uses production-build Firefox captures, a clearly labeled sample repair and one successful Firebase AI Logic cloud comparison. It does not prove Nano, hybrid fallback or production-domain attestation. YouTube accepts WebM ([supported formats](https://support.google.com/youtube/troubleshooter/2888402)). Use `youtube-description.txt` to preserve attribution and scope. The video is ignored by Git and must be uploaded separately.

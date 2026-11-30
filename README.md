@@ -43,9 +43,9 @@ Private records stay in browser storage. Cloud requests are reconstructed from f
 
 ## Verification and demo
 
-**97 unit tests**, lint, typecheck and production build pass. **13 isolated Firefox checks** cover persistence, photos, request-consent reset and cold reopening after the origin server stops. Genuine Chrome/Nano, cloud inference and hybrid fallback remain unverified in this development session.
+Lint, typecheck, production build and **97 unit tests** pass. **13 isolated Firefox checks** cover persistence, photos, consent reset and cold reopening after the origin server stops. A real Firebase AI Logic cloud comparison succeeded in the local production build: the SDK reported `cloud`, with 3.154 seconds inference time. App Check used a registered local debug token; deployed reCAPTCHA attestation is not verified. Chrome Nano and hybrid inference remain unverified.
 
-A **2:16 silent, subtitled walkthrough** was generated from actual browser captures of a labeled sample repair. It demonstrates the manual workflow; successful AI inference is not shown. Generated video files stay local under `artifacts/demo/` and are excluded from Git.
+The **2:00 silent, English-subtitled walkthrough** shows the repair workflow and the validated Firebase result. Upload `artifacts/demo/fieldfold-demo.webm`; the SRT and YouTube description are beside it. Generated video files stay local and are excluded from Git.
 
 - [Project status and validation](docs/PROJECT_STATUS.md)
 - [Release and hosting guide](docs/RELEASE.md)

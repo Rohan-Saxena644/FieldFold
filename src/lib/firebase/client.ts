@@ -45,7 +45,6 @@ function configuredApp(cloudEligible: boolean) {
     initializeApp(clientConfig(), name);
   if (cloudEligible && !runtime.appCheck) {
     if (
-      process.env.NODE_ENV === "development" &&
       process.env.NEXT_PUBLIC_APPCHECK_DEBUG === "true" &&
       ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)
     ) {
