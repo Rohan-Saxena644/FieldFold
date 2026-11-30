@@ -1,0 +1,212 @@
+[
+  {
+    "sourceRow": 189140,
+    "category": "headphones",
+    "symptoms": ["no response"],
+    "source": {
+      "id": "restart_65",
+      "data_provider": "The Restart Project",
+      "product_category": "Headphones",
+      "product_category_id": "11",
+      "partner_product_category": "Headphones ~ Headphones",
+      "repair_status": "Fixed",
+      "problem": "Headphones - No sound output -"
+    }
+  },
+  {
+    "sourceRow": 189199,
+    "category": "headphones",
+    "symptoms": ["uneven audio"],
+    "source": {
+      "id": "restart_124",
+      "data_provider": "The Restart Project",
+      "product_category": "Headphones",
+      "product_category_id": "11",
+      "partner_product_category": "Headphones ~ Headphones",
+      "repair_status": "End of life",
+      "problem": "Headphones - No sound output in one channel -"
+    }
+  },
+  {
+    "sourceRow": 189254,
+    "category": "headphones",
+    "symptoms": [],
+    "source": {
+      "id": "restart_179",
+      "data_provider": "The Restart Project",
+      "product_category": "Headphones",
+      "product_category_id": "11",
+      "partner_product_category": "Headphones ~ Headphones",
+      "repair_status": "Fixed",
+      "problem": "Headphones - Faulty jack -"
+    }
+  },
+  {
+    "sourceRow": 189284,
+    "category": "headphones",
+    "symptoms": ["uneven audio"],
+    "source": {
+      "id": "restart_209",
+      "data_provider": "The Restart Project",
+      "product_category": "Headphones",
+      "product_category_id": "11",
+      "partner_product_category": "Headphones ~ Headphones",
+      "repair_status": "Fixed",
+      "problem": "Headphones - No sound in one channel -"
+    }
+  },
+  {
+    "sourceRow": 189355,
+    "category": "headphones",
+    "symptoms": ["uneven audio"],
+    "source": {
+      "id": "restart_336",
+      "data_provider": "The Restart Project",
+      "product_category": "Headphones",
+      "product_category_id": "11",
+      "partner_product_category": "Headphones ~ Headphones",
+      "repair_status": "Repairable",
+      "problem": "Headphones - No sound in one channel - No time."
+    }
+  },
+  {
+    "sourceRow": 190602,
+    "category": "mouse",
+    "symptoms": [],
+    "source": {
+      "id": "restart_2044",
+      "data_provider": "The Restart Project",
+      "product_category": "PC accessory",
+      "product_category_id": "22",
+      "partner_product_category": "PC accessory ~ Mouse",
+      "repair_status": "Fixed",
+      "problem": "Mouse - cable was broken."
+    }
+  },
+  {
+    "sourceRow": 191101,
+    "category": "keyboard",
+    "symptoms": ["no response"],
+    "source": {
+      "id": "restart_2947",
+      "data_provider": "The Restart Project",
+      "product_category": "PC accessory",
+      "product_category_id": "22",
+      "partner_product_category": "PC accessory ~ Keyboard",
+      "repair_status": "Fixed",
+      "problem": "Some keys not working."
+    }
+  },
+  {
+    "sourceRow": 191615,
+    "category": "mouse",
+    "symptoms": ["no response"],
+    "source": {
+      "id": "restart_3374",
+      "data_provider": "The Restart Project",
+      "product_category": "PC accessory",
+      "product_category_id": "22",
+      "partner_product_category": "PC accessory ~ Mouse",
+      "repair_status": "Fixed",
+      "problem": "Mouse - not working."
+    }
+  },
+  {
+    "sourceRow": 191616,
+    "category": "mouse",
+    "symptoms": ["no response"],
+    "source": {
+      "id": "restart_3375",
+      "data_provider": "The Restart Project",
+      "product_category": "PC accessory",
+      "product_category_id": "22",
+      "partner_product_category": "PC accessory ~ Mouse",
+      "repair_status": "End of life",
+      "problem": "Mouse - not working."
+    }
+  },
+  {
+    "sourceRow": 191741,
+    "category": "mouse",
+    "symptoms": ["no response"],
+    "source": {
+      "id": "restart_3834",
+      "data_provider": "The Restart Project",
+      "product_category": "PC accessory",
+      "product_category_id": "22",
+      "partner_product_category": "PC accessory ~ Mouse",
+      "repair_status": "Fixed",
+      "problem": "Mouse - right button stopped working."
+    }
+  },
+  {
+    "sourceRow": 194672,
+    "category": "mouse",
+    "symptoms": ["no response"],
+    "source": {
+      "id": "restart_6110",
+      "data_provider": "The Restart Project",
+      "product_category": "PC accessory",
+      "product_category_id": "22",
+      "partner_product_category": "PC accessory ~ Mouse",
+      "repair_status": "End of life",
+      "problem": "Wireless mouse. Not working."
+    }
+  },
+  {
+    "sourceRow": 196517,
+    "category": "keyboard",
+    "symptoms": ["no response"],
+    "source": {
+      "id": "restart_8963",
+      "data_provider": "The Restart Project",
+      "product_category": "PC accessory",
+      "product_category_id": "22",
+      "partner_product_category": "PC accessory ~ Bluetooth keyboard",
+      "repair_status": "End of life",
+      "problem": "Not working."
+    }
+  },
+  {
+    "sourceRow": 196986,
+    "category": "keyboard",
+    "symptoms": ["intermittent operation"],
+    "source": {
+      "id": "restart_9379",
+      "data_provider": "The Restart Project",
+      "product_category": "PC accessory",
+      "product_category_id": "22",
+      "partner_product_category": "PC accessory ~ Keyboard",
+      "repair_status": "Repairable",
+      "problem": "Intermittently not working."
+    }
+  },
+  {
+    "sourceRow": 197270,
+    "category": "keyboard",
+    "symptoms": ["no response"],
+    "source": {
+      "id": "restart_8726",
+      "data_provider": "The Restart Project",
+      "product_category": "PC accessory",
+      "product_category_id": "22",
+      "partner_product_category": "PC accessory ~ keyboard",
+      "repair_status": "End of life",
+      "problem": "mini keyboard - won't turn on."
+    }
+  },
+  {
+    "sourceRow": 200468,
+    "category": "keyboard",
+    "symptoms": ["no response"],
+    "source": {
+      "id": "restart_13369",
+      "data_provider": "The Restart Project",
+      "product_category": "PC accessory",
+      "product_category_id": "22",
+      "partner_product_category": "PC accessory ~ bluetooth keyboard",
+      "repair_status": "End of life",
+      "problem": "dropped and 4 keys no longer working."
+    }
+  }
+]

@@ -1,0 +1,6 @@
+This curated dataset and its category/symptom annotations are licensed under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Attribution: Open Repair Alliance; The Restart Project. FieldFold selected 15 records and a subset of fields, and added category/symptom annotations. Original problem text and reported outcomes are unchanged. No endorsement is implied.
+
+See manifest.json for pinned source, SHA-256 and transformations. This data license is separate from the application code Apache-2.0 license.

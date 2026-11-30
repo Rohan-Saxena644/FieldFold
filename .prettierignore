@@ -5,3 +5,5 @@ package-lock.json
 next-env.d.ts
 coverage
 LICENSE
+src/data/ora/UPSTREAM-README.md
+src/data/ora/upstream-tableschema.json
